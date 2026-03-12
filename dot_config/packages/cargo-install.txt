@@ -1,0 +1,8 @@
+fd-find
+ripgrep
+bat
+exa
+procs
+tokei
+du-dust
+bottom

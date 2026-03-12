@@ -1,0 +1,21 @@
+# Auth tokens & secrets - never commit these
+.config/github-copilot/apps.json
+.config/github-copilot/hosts.json
+.claude/cache
+.claude/history.jsonl
+.claude/file-history
+.claude/session-env
+.claude/shell-snapshots
+.claude/paste-cache
+.claude/debug
+.claude/downloads
+.claude/ide
+.claude/backups
+.zshrc.local
+.zshrc.secrets
+
+# VSCode workspace data
+Library/Application Support/Code/User/globalStorage
+Library/Application Support/Code/User/workspaceStorage
+Library/Application Support/Code/User/History
+Library/Application Support/Code/User/chatLanguageModels.json

@@ -1,0 +1,295 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+// Zed settings
+{
+  "agent": {
+    "default_model": {
+      "provider": "copilot_chat",
+      "model": "gpt-5.4",
+      "enable_thinking": false,
+    },
+    "favorite_models": [],
+    "model_parameters": [],
+    // 全局系统提示：搜索/思考用英文，输出用中文，专业词汇保持英文原文
+    "profiles": {
+      "default": {
+        "name": "Default",
+        "extra_instructions": "## Language Rules\n- When searching the web, querying code, or forming internal reasoning, use **English** to maximize search quality and precision.\n- Always respond in **Simplified Chinese (简体中文)**.\n- Keep all technical/professional terms in their original **English** form — do NOT translate terms such as: function, class, struct, pointer, runtime, compiler, linker, CMake, cargo, LSP, AST, trait, lifetime, closure, goroutine, channel, middleware, API, SDK, CLI, RPC, gRPC, mutex, semaphore, deadlock, heap, stack, segfault, RAII, move semantics, borrow checker, etc.\n- Code blocks and identifiers always remain in English.\n- When citing a concept, write it as: 中文解释 (English term), e.g. 所有权 (ownership)、借用检查器 (borrow checker)。",
+      },
+    },
+  },
+  "edit_predictions": {
+    "provider": "copilot",
+  },
+  "outline_panel": {
+    "dock": "right",
+  },
+  "agent_servers": {
+    "github-copilot-cli": {
+      "type": "registry",
+    },
+  },
+  "collaboration_panel": {
+    "dock": "right",
+  },
+  // --- 项目面板：对应 VS Code explorer.confirmDelete/confirmDragAndDrop: false ---
+  "project_panel": {
+    "confirm_trash": false,
+    "auto_reveal_entries": true,
+  },
+  // --- Git 内联 Blame：对应 GitLens 当前行显示 ---
+  "git": {
+    "inline_blame": {
+      "enabled": true,
+      "delay_ms": 600,
+      "max_author_length": 30,
+      "show_commit_summary": true,
+    },
+  },
+  // --- Diff 视图：对应 VS Code diffEditor 行为 ---
+  "diff_view_style": "unified",
+  "show_whitespaces": "selection",
+  "diagnostics": {
+    "inline": {
+      "min_column": 0,
+      "enabled": true, // 将报错信息直接显示在代码行尾
+    },
+  },
+  "active_pane_modifiers": {
+    "border_size": 1.0, // 给当前正在写的窗口加粗一点点边框，区分主次
+    "inactive_opacity": 0.8, // 让没有选中的分屏稍微变暗一点点，削弱分割线的生硬感
+  },
+  "minimum_contrast_for_highlights": 25.0,
+  "icon_theme": {
+    "mode": "system",
+    "light": "Material Icon Theme",
+    "dark": "Material Icon Theme",
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+  },
+  "session": {
+    "trust_all_worktrees": true,
+  },
+  "vim_mode": true,
+  "terminal": {
+    "font_size": 22.0,
+    "font_family": "Hack Nerd Font",
+    // 增加自动识别虚拟环境 (Python 开发者必备)
+    "detect_venv": {
+      "on": {
+        "directories": [".env", "env", ".venv", "venv"],
+        "activate_script": "default",
+      },
+    },
+  },
+  // --- 文件过滤：完美继承你 VS Code 的忽略列表，大幅降低 Zed 索引 CPU 消耗 ---
+  "file_scan_exclusions": [
+    "**/.git/objects/**",
+    "**/.git/subtree-cache/**",
+    "**/.hg/store/**",
+    "**/.svn",
+    "**/build/*",
+    "**/__pycache__",
+    "**/.cache",
+    "**/.circleci",
+    "**/.idea",
+    "**/.pytest_cache",
+    "**/build_support",
+    "**/cmake-build-debug",
+    "**/logo",
+    "**/thirdparty",
+    "**/vendor",
+  ],
+  // --------------------------------------------------------------------------
+  "global_lsp_settings": {
+    "semantic_token_rules": [
+      {
+        "token_type": "enum",
+        "font_weight": "bold",
+        "font_style": "normal",
+      },
+      {
+        "token_type": "macro",
+        "font_weight": "bold",
+        "font_style": "normal",
+      },
+      {
+        "token_type": "*.readonly",
+        "font_weight": "bold",
+        "font_style": "normal",
+      },
+      {
+        "token_type": "*.fileScope",
+        "font_weight": "bold",
+        "font_style": "normal",
+      },
+      {
+        "token_type": "property",
+        "underline": true,
+      },
+    ],
+  },
+  // --- LSP 调优：继承你强大的 Clangd 和 Rust 启动参数 ---
+  "lsp": {
+    "clangd": {
+      "binary": {
+        "arguments": [
+          "--log=info",
+          "--background-index",
+          // 注意：Zed 中使用 ${worktree_root} 替代 VS Code 的 ${workspaceFolder}
+          "--compile-commands-dir=${worktree_root}/build",
+          "-j=16",
+          "--clang-tidy",
+          "--all-scopes-completion",
+          "--completion-style=detailed",
+          "--pch-storage=memory",
+          "--cross-file-rename",
+          "--enable-config",
+          "--fallback-style=file",
+          "--header-insertion=never",
+          "--pretty",
+          "-clang-tidy-checks=-*,-cppcoreguidelines-pro-type-cstyle-cast",
+        ],
+      },
+    },
+    "rust-analyzer": {
+      "initialization_options": {
+        "imports": {
+          "merge": { "glob": true },
+          "granularity": { "enforce": true },
+        },
+        "assist": {
+          "expressionFillDefault": "default",
+        },
+      },
+    },
+  },
+  // --------------------------------------------------------------------------
+  // --- 语言专属设置：继承 Go 和 Python 的习惯 ---
+  "languages": {
+    "Go": {
+      "code_actions_on_format": {
+        "source.organizeImports": true,
+      },
+    },
+    "Python": {
+      "format_on_save": "on",
+      // ruff 对应 VS Code Pylance + pycodestyle 的格式化体验
+      "formatter": {
+        "language_server": {
+          "name": "ruff",
+        },
+      },
+    },
+    // --- Shell 格式化：对应 VS Code foxundermoon.shell-format ---
+    "Shell Script": {
+      "formatter": {
+        "external": {
+          "command": "shfmt",
+          "arguments": ["-i", "2", "-"],
+        },
+      },
+    },
+    // --- Markdown：对应 VS Code yzhang.markdown-all-in-one ---
+    "Markdown": {
+      "format_on_save": "off",
+      "soft_wrap": "editor_width",
+    },
+  },
+  // --------------------------------------------------------------------------
+  "base_keymap": "VSCode",
+  "git_panel": {
+    "tree_view": true,
+    "dock": "right",
+    "button": true,
+  },
+  "multi_cursor_modifier": "cmd_or_ctrl",
+  "relative_line_numbers": "enabled",
+  "sticky_scroll": {
+    "enabled": true,
+  },
+  "gutter": {
+    "min_line_number_digits": 2,
+    "line_numbers": true,
+    "folds": true,
+  },
+  "minimap": {
+    "show": "auto",  // 对应 VS Code editor.minimap.autohide: "mouseover" — 短文件隐藏，长文件自动显示
+    "thumb": "always",
+    "thumb_border": "none",
+    "max_width_columns": 48,
+    "current_line_highlight": "line",
+  },
+  "cursor_shape": "bar",
+  "max_tabs": 5,
+  "autosave": {
+    "after_delay": {
+      "milliseconds": 1000,
+    },
+  },
+  "buffer_font_fallbacks": [
+    "Menlo",
+    "Monaco",
+    "Courier New",
+    "Hack Nerd Font Mono",
+  ],
+  "buffer_font_family": "Hack Nerd Font",
+  "file_types": {
+    "toml": ["*.cnf"],
+    "cpp": ["*.ic"],
+  },
+  "colorize_brackets": true,
+  // --- 缩进引导线：对应 VS Code editor.guides.bracketPairsHorizontal ---
+  "indent_guides": {
+    "enabled": true,
+    "coloring": "indent_aware",
+    "background_coloring": "disabled",
+  },
+  // --- 自动折叠 import：对应 VS Code editor.foldingImportsByDefault ---
+  "auto_fold_imports": true,
+  // --- 函数签名提示：对应 VS Code 括号内自动弹出参数提示 ---
+  "auto_signature_help": true,
+  "show_signature_help_after_edits": true,
+  // --- 补全行为：对应 VS Code editor.suggestSelection: "first" ---
+  "show_completions_on_input": true,
+  "show_completion_documentation": true,
+  // --- 自动安装扩展：对应 VS Code 语言插件 ---
+  "auto_install_extensions": {
+    "dockerfile": true,   // ms-vscode.vscode-docker
+    "cmake": true,        // twxs.cmake
+    "proto": true,        // drblury.protobuf-vsc
+    "make": true,
+    "toml": true,         // tamasfe.even-better-toml
+    "git-firefly": true,  // eamodio.gitlens 额外 git 面板增强
+  },
+  // --- 平滑滚动：对应 VS Code editor.smoothScrolling ---
+  "scroll_sensitivity": 1.0,
+  "auto_indent_on_paste": false,
+  "ensure_final_newline_on_save": false,
+  "remove_trailing_whitespace_on_save": false, // 对应 VS Code: files.trimTrailingWhitespace: false
+  "wrap_guides": [80, 120],
+  "ui_font_size": 16,
+  "buffer_font_size": 20.0,
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "One Dark Pro",
+  },
+  // --- 标签页强化：继承图标和 Git 状态 ---
+  "tabs": {
+    "file_icons": true,
+    "git_status": true,
+  },
+  "inlay_hints": {
+    "enabled": true,
+  },
+  "scroll_beyond_last_line": "off",
+}

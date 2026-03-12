@@ -1,0 +1,72 @@
+// Zed keymap
+//
+// For information on binding keys, see the Zed
+// documentation: https://zed.dev/docs/key-bindings
+//
+// To see the default key bindings run `zed: open default keymap`
+// from the command palette.
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      // "shift shift": "file_finder::Toggle"
+    },
+  },
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      // "j k": "vim::NormalBefore"
+    },
+  },
+  {
+    "context": "Workspace",
+    "bindings": {
+      // --- 1. 分屏操作 (严格对标 VS Code) ---
+      "cmd-\\": "pane::SplitRight", // Cmd + \ 向右侧分屏
+      "cmd-k cmd-\\": "pane::SplitDown", // Cmd + K, Cmd + \ 向下方分屏
+      "cmd-w": "pane::CloseActiveItem", // Cmd + W 关闭当前标签
+
+      // --- 2. 窗口焦点切换 (严格对标 VS Code) ---
+      "cmd-1": ["workspace::ActivatePane", 0], // Cmd + 1 焦点切到第一个窗口
+      "cmd-2": ["workspace::ActivatePane", 1], // Cmd + 2 焦点切到第二个窗口
+      "cmd-3": ["workspace::ActivatePane", 2], // Cmd + 3 焦点切到第三个窗口
+
+      // --- 3. 光标历史跳转 (时光机) ---
+      "ctrl--": "pane::GoBack", // Ctrl + - 光标回到上一个位置
+      "ctrl-_": "pane::GoForward", // Ctrl + Shift + - 光标前进
+
+      // --- 4. 底部面板/终端 ---
+      "cmd-j": "workspace::ToggleBottomDock", // Cmd + J 呼出底部终端/面板
+    },
+  },
+  {
+    // 在终端里也能用相同的快捷键收起终端
+    "context": "Terminal",
+    "bindings": {
+      "cmd-j": "workspace::ToggleBottomDock",
+    },
+  },
+  // --- Vim 滚动快捷键：完整对应 VS Code 的 vim 插件 remap ---
+  // VimControl = normal + visual + operator 模式，!menu 防止菜单冲突
+  // ctrl+j → ctrl+d (半页下), ctrl+k → ctrl+u (半页上)
+  // ctrl+shift+j → ctrl+f (整页下), ctrl+shift+k → ctrl+b (整页上)
+  {
+    "context": "VimControl && !menu",
+    "bindings": {
+      "ctrl-j": "vim::ScrollDown",       // 对应 VSCode: ctrl+j → vim ctrl+d
+      "ctrl-k": "vim::ScrollUp",         // 对应 VSCode: ctrl+k → vim ctrl+u
+      "ctrl-shift-j": "vim::PageDown",   // 对应 VSCode: ctrl+shift+j → vim ctrl+f
+      "ctrl-shift-k": "vim::PageUp",     // 对应 VSCode: ctrl+shift+k → vim ctrl+b
+    },
+  },
+  // --- Vim 文本对象扩展：Zed 独有的 Tree-sitter 语义对象 ---
+  // 对应 VS Code vim 插件的 textobj 系列
+  // iq/aq → 任意引号内/含引号  ib/ab → 任意括号内/含括号
+  {
+    "context": "vim_operator == a || vim_operator == i || vim_operator == cs",
+    "bindings": {
+      "q": "vim::AnyQuotes",    // iq = 内引号, aq = 含引号 (单/双/反引号)
+      "b": "vim::AnyBrackets",  // ib = 内括号, ab = 含括号 (支持 () [] {} <>)
+    },
+  },
+]

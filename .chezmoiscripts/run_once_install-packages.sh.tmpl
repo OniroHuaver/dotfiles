@@ -1,0 +1,46 @@
+#!/bin/bash
+# chezmoi run_once: install packages (runs once when script hash changes)
+set -e
+
+PACKAGES_DIR="{{ .chezmoi.sourceDir }}/dot_config/packages"
+
+info() { echo "[INFO] $1"; }
+warn() { echo "[WARN] $1"; }
+
+OS="{{ .chezmoi.os }}"
+
+if [ "$OS" = "darwin" ]; then
+  # Check Homebrew
+  if ! command -v brew &>/dev/null; then
+    info "Installing Homebrew..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
+
+  # Install formulas
+  if [ -f "$PACKAGES_DIR/brew-formula.txt" ]; then
+    info "Installing brew formulas..."
+    xargs brew install --formula < "$PACKAGES_DIR/brew-formula.txt" 2>/dev/null || true
+  fi
+
+  # Install casks
+  if [ -f "$PACKAGES_DIR/brew-cask.txt" ]; then
+    info "Installing brew casks..."
+    xargs brew install --cask < "$PACKAGES_DIR/brew-cask.txt" 2>/dev/null || true
+  fi
+
+elif [ "$OS" = "linux" ]; then
+  if [ -f "$PACKAGES_DIR/linux-packages.txt" ]; then
+    info "Installing linux packages..."
+    xargs sudo apt-get install -y < "$PACKAGES_DIR/linux-packages.txt" 2>/dev/null || true
+  fi
+fi
+
+# Install cargo packages
+if command -v cargo &>/dev/null && [ -f "$PACKAGES_DIR/cargo-install.txt" ]; then
+  info "Installing cargo packages..."
+  while read -r pkg; do
+    cargo install "$pkg" 2>/dev/null || true
+  done < "$PACKAGES_DIR/cargo-install.txt"
+fi
+
+info "Package installation complete!"

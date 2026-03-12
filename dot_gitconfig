@@ -1,0 +1,32 @@
+[user]
+    name = wangAlpha
+    email = 472146630@qq.com
+
+[core]
+    editor = hx
+    pager = less -R
+
+[init]
+    defaultBranch = main
+
+[pull]
+    rebase = false
+
+[push]
+    autoSetupRemote = true
+
+[merge]
+    conflictstyle = zdiff3
+
+[log]
+    pretty = format:%C(yellow)%h%Creset %C(bold blue)%ad%Creset | %s%C(green)%d%Creset %C(bold cyan)[%an]%Creset
+    date = short
+
+[alias]
+    lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+    st = status -sb
+    co = checkout
+    br = branch
+    ci = commit
+    unstage = reset HEAD --
+    last = log -1 HEAD
