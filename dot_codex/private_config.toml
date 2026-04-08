@@ -1,0 +1,145 @@
+# 审批策略 (对应 Claude CLI 的 defaultMode: "acceptEdits")
+approval_policy = "on-request"
+
+# 沙箱模式
+sandbox_mode = "workspace-write"
+
+# 检查更新
+check_for_update_on_startup = false
+model = "gpt-5.4"
+model_reasoning_effort = "medium"
+
+# 环境变量策略
+
+web_search = "live"
+notify = [
+  "terminal-notifier",
+  "-title",
+  "Codex ECC",
+  "-message",
+  "Task completed!",
+  "-sound",
+  "default"
+]
+persistent_instructions = "Follow project AGENTS.md guidelines. Use available MCP servers when they can help."
+
+[shell_environment_policy]
+inherit = "all"
+
+[projects."/Users/wang"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop/shiva"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop/MacPro/MacOS"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop/kstore"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Downloads"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop/PKB"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop/PKB/03_knowledge_base/articles"]
+trust_level = "trusted"
+
+[projects."/private/tmp/pkb_full_run_20260404_progress_u"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop/ddia"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Documents/Notes"]
+trust_level = "trusted"
+
+[projects."/Users/wang/Desktop/interviews"]
+trust_level = "trusted"
+
+[notice]
+hide_rate_limit_model_nudge = true
+
+[notice.model_migrations]
+"gpt-5.3-codex" = "gpt-5.4"
+
+[features]
+multi_agent = true
+
+[profiles.default]
+approval_policy = "never" 
+sandbox_mode = "workspace-write"
+
+[profiles.strict]
+approval_policy = "on-request"
+sandbox_mode = "read-only"
+web_search = "cached"
+
+[profiles.yolo]
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+web_search = "live"
+
+[agents]
+max_threads = 6
+max_depth = 1
+
+[agents.explorer]
+description = "Read-only codebase explorer for gathering evidence before changes are proposed."
+config_file = "agents/explorer.toml"
+
+[agents.reviewer]
+description = "PR reviewer focused on correctness, security, and missing tests."
+config_file = "agents/reviewer.toml"
+
+[agents.docs_researcher]
+description = "Documentation specialist that verifies APIs, framework behavior, and release notes."
+config_file = "agents/docs-researcher.toml"
+
+[mcp_servers.supabase]
+command = "bunx"
+args = ["@supabase/mcp-server-supabase@latest", "--features=account,docs,database,debugging,development,functions,storage,branching"]
+startup_timeout_sec = 20.0
+tool_timeout_sec = 120.0
+
+[mcp_servers.playwright]
+command = "bunx"
+args = ["@playwright/mcp@latest"]
+startup_timeout_sec = 30
+
+[mcp_servers.playwright.tools.browser_close]
+approval_mode = "approve"
+
+[mcp_servers.playwright.tools.browser_navigate]
+approval_mode = "approve"
+
+[mcp_servers.playwright.tools.browser_run_code]
+approval_mode = "approve"
+
+[mcp_servers.context7]
+command = "bunx"
+args = ["@upstash/context7-mcp@latest"]
+startup_timeout_sec = 30
+
+[mcp_servers.exa]
+url = "https://mcp.exa.ai/mcp"
+
+[mcp_servers.github]
+command = "bash"
+args = ["-lc", "token=$(gh auth token 2>/dev/null || true); if [ -n \"$token\" ]; then export GITHUB_PERSONAL_ACCESS_TOKEN=\"$token\"; fi; exec bunx @modelcontextprotocol/server-github"]
+startup_timeout_sec = 30
+
+[mcp_servers.memory]
+command = "bunx"
+args = ["@modelcontextprotocol/server-memory"]
+startup_timeout_sec = 30
+
+[mcp_servers.sequential-thinking]
+command = "bunx"
+args = ["@modelcontextprotocol/server-sequential-thinking"]
+startup_timeout_sec = 30

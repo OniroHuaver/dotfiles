@@ -75,9 +75,32 @@ zstyle ':omz:update' mode disabled  # disable automatic updates (使用国内代
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-completions)
+plugins=(
+  git
+  z
+  sudo
+  extract
+  history-substring-search
+  colored-man-pages
+  zsh-autosuggestions
+  zsh-completions
+  zsh-syntax-highlighting
+)
 
 source $ZSH/oh-my-zsh.sh
+
+# ============================================================================ #
+# Custom Configuration (Infrastructure Engineer)                               #
+# ============================================================================ #
+
+# Load custom configuration
+[[ -f "$ZSH_CUSTOM/config.zsh" ]] && source "$ZSH_CUSTOM/config.zsh"
+
+# Load custom aliases
+[[ -f "$ZSH_CUSTOM/aliases.zsh" ]] && source "$ZSH_CUSTOM/aliases.zsh"
+
+# Load custom functions
+[[ -f "$ZSH_CUSTOM/functions.zsh" ]] && source "$ZSH_CUSTOM/functions.zsh"
 
 # 国内代理配置
 export HTTP_PROXY="http://127.0.0.1:7897"
@@ -135,3 +158,67 @@ alias nano="hx"
 # rm -> trash (安全删除，可恢复)
 alias rm="trash"
 alias rrm="/bin/rm"  # 原始 rm 命令，需要时使用
+
+# Zed 编辑器实例限制 (最多 2 个窗口)
+alias vim='hx'
+
+# Copilot CLI global permission defaults
+# - curl/wget are auto-approved
+# - high-risk publish/apply commands are denied
+copilot() {
+  command copilot \
+    --allow-tool='shell(curl:*)' \
+    --allow-tool='shell(wget:*)' \
+    --deny-tool='shell(npm publish:*)' \
+    --deny-tool='shell(terraform apply:*)' \
+    "$@"
+}
+
+# Fabric shortcut
+alias fabric='fabric-ai'
+
+# Fabric: reuse Claude credentials
+if [ -f "$HOME/.claude/settings.json" ]; then
+  _fabric_claude_env="$(python3 - <<'PY'
+import json, pathlib
+p = pathlib.Path.home()/'.claude/settings.json'
+try:
+    env = (json.loads(p.read_text()).get('env') or {})
+except Exception:
+    env = {}
+api = env.get('ANTHROPIC_AUTH_TOKEN','')
+base = env.get('ANTHROPIC_BASE_URL','')
+print(api)
+print(base)
+PY
+)"
+  _fabric_api_key="$(printf '%s\n' "$_fabric_claude_env" | sed -n '1p')"
+  _fabric_base_url="$(printf '%s\n' "$_fabric_claude_env" | sed -n '2p')"
+  if [ -n "$_fabric_api_key" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
+    export ANTHROPIC_API_KEY="$_fabric_api_key"
+  fi
+  if [ -n "$_fabric_base_url" ] && [ -z "$ANTHROPIC_API_BASE_URL" ]; then
+    export ANTHROPIC_API_BASE_URL="$_fabric_base_url"
+  fi
+  if [ -z "$DEFAULT_VENDOR" ]; then
+    export DEFAULT_VENDOR="Anthropic"
+  fi
+  if [ -z "$DEFAULT_MODEL" ]; then
+    export DEFAULT_MODEL="glm-5"
+  fi
+  unset _fabric_claude_env _fabric_api_key _fabric_base_url
+fi
+
+# bun completions
+[ -s "/Users/wang/.bun/_bun" ] && source "/Users/wang/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+export RUSTUP_DIST_SERVER=https://rsproxy.cn
+export RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
+export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/usr/local/opt/llvm/bin:$PATH"
+export LDFLAGS="-L/usr/local/opt/llvm/lib"
+export CPPFLAGS="-I/usr/local/opt/llvm/include"

@@ -1,6 +1,13 @@
 // Zed Tasks — 对应 VS Code tasks.json，按 Cmd+Shift+P "task: spawn" 触发
 // 变量说明：$ZED_WORKTREE_ROOT=项目根目录, $ZED_FILE=当前文件, $ZED_STEM=无扩展名文件名
 [
+  {
+    "label": "Television File Finder",
+    "command": "zed \"$(tv files)\"",
+    "hide": "always",
+    "allow_concurrent_runs": true,
+    "use_new_terminal": true
+  },
   // ── C++ / CMake ───────────────────────────────────────────────────────────
   {
     "label": "CMake: Configure (Debug)",

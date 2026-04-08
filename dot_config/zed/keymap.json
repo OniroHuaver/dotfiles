@@ -69,4 +69,13 @@
       "b": "vim::AnyBrackets",  // ib = 内括号, ab = 含括号 (支持 () [] {} <>)
     },
   },
+  {
+    "context": "Workspace",
+    "bindings": {
+      "cmd-p": [
+        "task::Spawn",
+        { "task_name": "Television File Finder", "reveal_target": "center" }
+      ]
+    }
+  }
 ]
