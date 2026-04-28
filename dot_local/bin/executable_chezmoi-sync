@@ -1,0 +1,78 @@
+#!/bin/bash
+# chezmoi auto-sync script
+# Syncs dotfiles every 3 days via cron
+
+set -e
+
+LOG_FILE="$HOME/.cache/chezmoi-sync.log"
+STATE_FILE="$HOME/.cache/chezmoi-sync-last"
+SOURCE_DIR="$HOME/.local/share/chezmoi"
+LOCK_DIR="$HOME/.cache/chezmoi-sync.lock"
+GIT="/usr/bin/git"
+CHEZMOI="/usr/local/bin/chezmoi"
+
+export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+log() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> "$LOG_FILE"
+}
+
+# Create cache dir if not exists
+mkdir -p "$(dirname "$LOG_FILE")"
+
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+    log "Another chezmoi sync is already running; exiting."
+    exit 0
+fi
+trap 'rmdir "$LOCK_DIR"' EXIT
+
+log "=== Starting chezmoi sync ==="
+
+if [ ! -x "$CHEZMOI" ]; then
+    log "chezmoi not found at $CHEZMOI"
+    exit 1
+fi
+
+cd "$SOURCE_DIR"
+
+TOP_LEVEL=$("$GIT" rev-parse --show-toplevel 2>/dev/null || true)
+if [ "$TOP_LEVEL" != "$SOURCE_DIR" ]; then
+    log "Refusing to sync: git top-level is '$TOP_LEVEL', expected '$SOURCE_DIR'"
+    exit 1
+fi
+
+# Fetch latest from remote
+log "Fetching from remote..."
+"$GIT" fetch origin 2>&1 | while read -r line; do log "  $line"; done || true
+
+# Check if there are remote changes
+LOCAL=$("$GIT" rev-parse HEAD)
+REMOTE=$("$GIT" rev-parse '@{u}' 2>/dev/null || echo "$LOCAL")
+
+if [ "$LOCAL" != "$REMOTE" ]; then
+    log "Remote has updates, pulling..."
+    "$GIT" pull --rebase origin main 2>&1 | while read -r line; do log "  $line"; done || true
+    # Apply chezmoi changes
+    "$CHEZMOI" apply 2>&1 | while read -r line; do log "  $line"; done || true
+fi
+
+# Check for local changes
+if [ -n "$("$GIT" status --porcelain)" ]; then
+    log "Local changes detected, committing..."
+    "$GIT" add -A
+    "$GIT" commit -m "sync: auto-sync dotfiles $(date '+%Y-%m-%d %H:%M')" 2>&1 | while read -r line; do log "  $line"; done || true
+fi
+
+# Push committed local changes, including commits created outside this script.
+AHEAD=$("$GIT" rev-list --count '@{u}..HEAD' 2>/dev/null || echo "0")
+if [ "$AHEAD" != "0" ]; then
+    log "Pushing local commits..."
+    "$GIT" push origin main 2>&1 | while read -r line; do log "  $line"; done || true
+else
+    log "No local commits to push."
+fi
+
+# Update state file
+date '+%s' > "$STATE_FILE"
+
+log "=== Sync completed ==="
