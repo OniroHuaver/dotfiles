@@ -1,6 +1,6 @@
 #!/bin/bash
 # chezmoi run_once: install packages (runs once when script hash changes)
-set -e
+set -euo pipefail
 
 PACKAGES_DIR="{{ .chezmoi.sourceDir }}/dot_config/packages"
 
@@ -8,38 +8,68 @@ info() { echo "[INFO] $1"; }
 warn() { echo "[WARN] $1"; }
 
 OS="{{ .chezmoi.os }}"
+HOME_BIN="${HOME}/.local/bin"
+
+install_from_list() {
+  local install_cmd="$1"
+  local list_file="$2"
+
+  [ -f "$list_file" ] || return 0
+
+  while IFS= read -r entry; do
+    entry="${entry%%#*}"
+    entry="$(printf '%s' "$entry" | xargs)"
+    [ -n "$entry" ] || continue
+    eval "$install_cmd \"\$entry\"" || warn "install failed: $entry"
+  done < "$list_file"
+}
 
 if [ "$OS" = "darwin" ]; then
-  # Check Homebrew
-  if ! command -v brew &>/dev/null; then
+  if ! command -v brew >/dev/null 2>&1; then
     info "Installing Homebrew..."
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
 
-  # Install formulas
   if [ -f "$PACKAGES_DIR/brew-formula.txt" ]; then
     info "Installing brew formulas..."
-    xargs brew install --formula < "$PACKAGES_DIR/brew-formula.txt" 2>/dev/null || true
+    install_from_list "brew install --formula" "$PACKAGES_DIR/brew-formula.txt"
   fi
 
-  # Install casks
   if [ -f "$PACKAGES_DIR/brew-cask.txt" ]; then
     info "Installing brew casks..."
-    xargs brew install --cask < "$PACKAGES_DIR/brew-cask.txt" 2>/dev/null || true
-  fi
-
-elif [ "$OS" = "linux" ]; then
-  if [ -f "$PACKAGES_DIR/linux-packages.txt" ]; then
-    info "Installing linux packages..."
-    xargs sudo apt-get install -y < "$PACKAGES_DIR/linux-packages.txt" 2>/dev/null || true
+    install_from_list "brew install --cask" "$PACKAGES_DIR/brew-cask.txt"
   fi
 fi
 
-# Install cargo packages
-if command -v cargo &>/dev/null && [ -f "$PACKAGES_DIR/cargo-install.txt" ]; then
+if [ "$OS" = "linux" ]; then
+  if command -v apt-get >/dev/null 2>&1 && [ -f "$PACKAGES_DIR/linux-packages.txt" ]; then
+    info "Installing linux packages..."
+    sudo apt-get update
+    install_from_list "sudo apt-get install -y" "$PACKAGES_DIR/linux-packages.txt"
+  fi
+
+  if [ -x "$HOME_BIN/install-clash-verge-rev-ubuntu" ]; then
+    info "Running Clash Verge Rev bootstrap..."
+    "$HOME_BIN/install-clash-verge-rev-ubuntu" || warn "clash bootstrap failed"
+  fi
+
+  if [ -x "$HOME_BIN/install-ubuntu24-apps" ]; then
+    info "Running Ubuntu desktop bootstrap..."
+    "$HOME_BIN/install-ubuntu24-apps" || warn "ubuntu desktop bootstrap failed"
+  fi
+fi
+
+if command -v cargo >/dev/null 2>&1 && [ -f "$PACKAGES_DIR/cargo-install.txt" ]; then
   info "Installing cargo packages..."
-  while read -r pkg; do
-    cargo install "$pkg" 2>/dev/null || true
+  while IFS= read -r pkg; do
+    pkg="${pkg%%#*}"
+    pkg="$(printf '%s' "$pkg" | xargs)"
+    [ -n "$pkg" ] || continue
+    if command -v cargo-binstall >/dev/null 2>&1; then
+      cargo binstall -y "$pkg" || cargo install "$pkg" || warn "cargo install failed: $pkg"
+    else
+      cargo install "$pkg" || warn "cargo install failed: $pkg"
+    fi
   done < "$PACKAGES_DIR/cargo-install.txt"
 fi
 

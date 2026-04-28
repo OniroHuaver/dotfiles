@@ -6,3 +6,12 @@ procs
 tokei
 du-dust
 bottom
+cargo-audit
+cargo-cache
+cargo-deny
+cargo-edit
+cargo-nextest
+cargo-outdated
+cargo-watch
+lsd
+television

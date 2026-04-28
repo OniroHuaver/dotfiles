@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$(uname -s)" != "Linux" ]; then
+  echo "[INFO] Ubuntu desktop bootstrap is only for Linux."
+  exit 0
+fi
+
+log() { echo "[ubuntu24] $*"; }
+warn() { echo "[ubuntu24][warn] $*" >&2; }
+
+PACKAGES_DIR="${HOME}/.config/packages"
+export DEBIAN_FRONTEND=noninteractive
+TMP_ROOT="$(mktemp -d)"
+trap 'rm -rf "$TMP_ROOT"' EXIT
+
+sudo apt-get update
+sudo apt-get install -y \
+  apt-transport-https \
+  ca-certificates \
+  curl \
+  flatpak \
+  gnome-software-plugin-flatpak \
+  gpg \
+  jq \
+  pipx \
+  software-properties-common \
+  wget
+
+if [ -f "${PACKAGES_DIR}/linux-packages.txt" ]; then
+  while IFS= read -r pkg; do
+    pkg="${pkg%%#*}"
+    pkg="$(printf '%s' "$pkg" | xargs)"
+    [ -n "$pkg" ] || continue
+    sudo apt-get install -y "$pkg" || warn "apt install failed: $pkg"
+  done < "${PACKAGES_DIR}/linux-packages.txt"
+fi
+
+if ! command -v code >/dev/null 2>&1; then
+  log "Installing VS Code"
+  curl -fL https://code.visualstudio.com/sha/download?build=stable\&os=linux-deb-x64 -o "${TMP_ROOT}/vscode.deb"
+  sudo apt-get install -y "${TMP_ROOT}/vscode.deb" || warn "VS Code install failed"
+fi
+
+if ! command -v google-chrome >/dev/null 2>&1; then
+  log "Installing Google Chrome"
+  curl -fL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "${TMP_ROOT}/google-chrome.deb"
+  sudo apt-get install -y "${TMP_ROOT}/google-chrome.deb" || warn "Google Chrome install failed"
+fi
+
+if ! command -v rustup >/dev/null 2>&1; then
+  log "Installing rustup"
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+fi
+
+if [ -f "${HOME}/.cargo/env" ]; then
+  # shellcheck source=/dev/null
+  . "${HOME}/.cargo/env"
+fi
+
+if ! command -v cargo-binstall >/dev/null 2>&1 && command -v cargo >/dev/null 2>&1; then
+  log "Installing cargo-binstall"
+  cargo install cargo-binstall || warn "cargo-binstall install failed"
+fi
+
+if command -v npm >/dev/null 2>&1; then
+  npm install -g npm fabric-ai || warn "npm global install failed"
+fi
+
+if command -v pipx >/dev/null 2>&1; then
+  pipx ensurepath || true
+  if ! command -v poetry >/dev/null 2>&1; then
+    pipx install poetry || warn "poetry install failed"
+  fi
+fi
+
+declare -a snaps=(
+  "telegram-desktop"
+  "obsidian --classic"
+  "dbeaver-ce"
+)
+
+if command -v snap >/dev/null 2>&1; then
+  for snap_spec in "${snaps[@]}"; do
+    if ! sudo snap install $snap_spec; then
+      warn "snap install failed: $snap_spec"
+    fi
+  done
+else
+  warn "snap not found; skipping snap apps."
+fi
+
+if command -v flatpak >/dev/null 2>&1; then
+  sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || true
+  flatpak install -y flathub \
+    md.obsidian.Obsidian \
+    org.telegram.desktop \
+    app.drey.Warp \
+    dev.zed.Zed || warn "flatpak app install had failures"
+fi
+
+if command -v code >/dev/null 2>&1; then
+  while IFS= read -r extension; do
+    [ -n "$extension" ] || continue
+    code --install-extension "$extension" --force || warn "VS Code extension install failed: $extension"
+  done <<'EOF'
+aaron-bond.better-comments
+daohong-emilio.yash
+drblury.protobuf-vsc
+eamodio.gitlens
+fill-labs.dependi
+github.copilot-chat
+jsjlewis96.one-dark-pro-italic-vivid
+llvm-vs-code-extensions.vscode-clangd
+luniclynx.bison
+ms-vscode-remote.remote-ssh
+ms-vscode-remote.remote-ssh-edit
+ms-vscode-remote.vscode-remote-extensionpack
+ms-vscode.cmake-tools
+ms-vscode.cpptools
+ms-vscode.remote-server
+pkief.material-icon-theme
+rioj7.command-variable
+rust-lang.rust-analyzer
+tamasfe.even-better-toml
+vscodevim.vim
+EOF
+fi
+
+log "Ubuntu desktop bootstrap completed."

@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$(uname -s)" != "Linux" ]; then
+  echo "[INFO] Clash Verge Rev bootstrap is only for Linux."
+  exit 0
+fi
+
+log() { echo "[clash] $*"; }
+
+export DEBIAN_FRONTEND=noninteractive
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+APP_ID="io.github.clash-verge-rev.clash-verge-rev"
+XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+APP_DATA_DIR="${XDG_DATA_HOME}/${APP_ID}"
+AUTOSTART_DIR="${XDG_CONFIG_HOME}/autostart"
+README_PATH="${APP_DATA_DIR}/README.ubuntu.txt"
+VERGE_PATH="${APP_DATA_DIR}/verge.yaml"
+CONFIG_HINT_PATH="${XDG_CONFIG_HOME}/clash/README.txt"
+
+sudo apt-get update
+sudo apt-get install -y curl jq ca-certificates
+
+api_url="https://api.github.com/repos/clash-verge-rev/clash-verge-rev/releases/latest"
+release_json="${TMP_DIR}/release.json"
+curl -fsSL "$api_url" -o "$release_json"
+
+deb_url="$(jq -r '.assets[].browser_download_url | select(test("amd64.*\\.deb$"))' "$release_json" | head -n 1)"
+if [ -z "$deb_url" ]; then
+  echo "[ERROR] Could not find amd64 .deb asset in latest clash-verge-rev release." >&2
+  exit 1
+fi
+
+deb_file="${TMP_DIR}/clash-verge-rev_latest_amd64.deb"
+log "Downloading ${deb_url##*/}"
+curl -fL "$deb_url" -o "$deb_file"
+
+log "Installing Clash Verge Rev"
+sudo apt-get install -y "$deb_file"
+
+mkdir -p "$APP_DATA_DIR" "$AUTOSTART_DIR" "${XDG_CONFIG_HOME}/clash"
+
+if [ ! -f "$VERGE_PATH" ]; then
+  cat > "$VERGE_PATH" <<'EOF'
+# Clash Verge Rev safe defaults for Linux desktop.
+app_log_level: silent
+app_log_max_size: 128
+app_log_max_count: 8
+language: zh
+theme_mode: system
+env_type: bash
+start_page: /proxies
+traffic_graph: false
+enable_memory_usage: false
+enable_group_icon: true
+common_tray_icon: false
+tray_icon: monochrome
+menu_icon: monochrome
+sysproxy_tray_icon: false
+tun_tray_icon: false
+enable_tun_mode: false
+enable_auto_launch: true
+enable_silent_start: true
+enable_system_proxy: true
+enable_proxy_guard: false
+enable_dns_settings: false
+use_default_bypass: true
+proxy_guard_duration: 30
+proxy_auto_config: false
+proxy_host: 127.0.0.1
+clash_core: verge-mihomo
+enable_global_hotkey: false
+auto_close_connection: true
+auto_check_update: true
+default_latency_timeout: 10000
+enable_auto_delay_detection: true
+auto_delay_detection_interval_minutes: 5
+enable_builtin_enhanced: true
+proxy_layout_column: 6
+auto_log_clean: 2
+verge_redir_port: 7895
+verge_redir_enabled: false
+verge_mixed_port: 7897
+verge_socks_port: 7898
+verge_socks_enabled: false
+verge_port: 7899
+verge_http_enabled: false
+enable_auto_light_weight_mode: true
+auto_light_weight_minutes: 5
+enable_hover_jump_navigator: true
+hover_jump_navigator_delay: 500
+enable_external_controller: false
+EOF
+fi
+
+cat > "$README_PATH" <<'EOF'
+Clash Verge Rev 已安装。
+
+这个 dotfiles 仓库不会提交你的真实订阅、节点、日志或备份文件。
+
+首次使用建议：
+1. 启动 Clash Verge Rev。
+2. 在 Profiles 中导入你的订阅链接，或导入本地配置文件。
+3. 根据需要开启 TUN 模式。
+4. 确认端口与系统代理设置符合你的环境。
+
+默认安全配置已写入 verge.yaml，用于恢复界面和代理行为偏好。
+EOF
+
+cat > "$CONFIG_HINT_PATH" <<'EOF'
+这里预留给 Clash/Mihomo 配置。
+
+出于安全原因，dotfiles 仓库不会同步真实代理节点与订阅信息。
+请在 Clash Verge Rev 中自行导入订阅，或把私有配置通过加密方式单独管理。
+EOF
+
+desktop_file=""
+for candidate in \
+  /usr/share/applications/${APP_ID}.desktop \
+  /usr/share/applications/clash-verge.desktop \
+  /usr/share/applications/clash-verge-rev.desktop
+do
+  if [ -f "$candidate" ]; then
+    desktop_file="$candidate"
+    break
+  fi
+done
+
+if [ -n "$desktop_file" ]; then
+  cp "$desktop_file" "${AUTOSTART_DIR}/$(basename "$desktop_file")"
+  log "Autostart entry installed: $(basename "$desktop_file")"
+else
+  log "Desktop file not found; skip autostart bootstrap."
+fi
+
+log "Clash Verge Rev bootstrap completed."
