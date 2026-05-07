@@ -14,7 +14,6 @@
 .claude/ide
 .claude/backups
 .claude.json
-.claude/settings.json
 .codex/auth.json
 .codex/history.jsonl
 .codex/logs_*.sqlite*

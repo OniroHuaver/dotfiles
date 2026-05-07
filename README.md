@@ -9,12 +9,29 @@ macOS / Linux 开发环境一键同步，基于 [chezmoi](https://chezmoi.io)。
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply wangAlpha
 ```
 
-## Ubuntu 24.10
+## Ubuntu / Multipass
 
 `chezmoi apply` 后会自动触发：
 
+- `run_once_before_05-ubuntu-24-mirror.sh`：在 Ubuntu 24.04 上将 `apt` 主仓替换为清华镜像，`security` 保留官方源
+- `run_onchange_after_30-install-oh-my-zsh.sh`：安装 Oh My Zsh 及常用插件
 - `~/.local/bin/install-clash-verge-rev-ubuntu`：单独安装并初始化 Clash Verge Rev
 - `~/.local/bin/install-ubuntu24-apps`：安装开发工具、编辑器、常用桌面应用
+
+推荐在 Multipass 内部直接执行：
+
+```bash
+sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply wangAlpha
+```
+
+如果只想先完成源替换和 shell/bootstrap，再逐步装桌面工具，可以先排除脚本：
+
+```bash
+chezmoi apply --exclude=scripts
+chezmoi execute-template < ~/.local/share/chezmoi/.chezmoiscripts/run_once_before_05-ubuntu-24-mirror.sh.tmpl | bash
+```
+
+默认只有在图形会话下，或显式设置 `CHEZMOI_ENABLE_DESKTOP_BOOTSTRAP=1` 时，才会自动执行 Clash / VS Code / Chrome / Flatpak 这类桌面安装脚本，避免在 Multipass 里误装 GUI 组件。
 
 出于安全原因，Clash 的真实订阅、节点、日志和备份文件不会提交到本仓库。Ubuntu 首次启动后，请在 Clash Verge Rev 中手工导入订阅或私有配置。
 
@@ -31,7 +48,8 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply wangAlpha
 | `~/.config/helix/` | Helix 编辑器配置 |
 | `~/.config/zed/` | Zed 编辑器配置 (settings, keymap, tasks) |
 | `~/.config/gh/` | GitHub CLI 配置 |
-| `~/.claude/settings.json` | Claude Code 设置 |
+| `~/.claude/settings.json` | Claude Code 设置（不含私有 token） |
+| `~/.codex/config.toml` | Codex CLI 共享配置 |
 | `~/.claude.json` | Claude 个人配置 |
 | `Library/Application Support/Code/User/` | VS Code settings & keybindings |
 | `.config/packages/` | 包列表 (brew, cargo, apt) |

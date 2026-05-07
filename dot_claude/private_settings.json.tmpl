@@ -1,0 +1,39 @@
+{{- $token := env "ANTHROPIC_AUTH_TOKEN" -}}
+{
+  "env": {
+{{- if $token }}
+    "ANTHROPIC_AUTH_TOKEN": {{ $token | quote }},
+{{- end }}
+    "ANTHROPIC_BASE_URL": "https://coding.dashscope.aliyuncs.com/apps/anthropic",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "qwen3-coder-next",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "MiniMax-M2.5"
+  },
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "deny": [
+      "Read(**/.env*)",
+      "Read(./secrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)",
+      "Bash(*deploy*)",
+      "Bash(npm publish *)",
+      "Bash(terraform apply *)",
+      "NotebookEdit",
+      "NotebookRead"
+    ],
+    "ask": [
+      "Bash(rm -rf *)",
+      "Bash(rm -r *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean -fd *)",
+      "Bash(sudo *)",
+      "Bash(su *)"
+    ]
+  },
+  "hasCompletedOnboarding": true,
+  "skipDangerousModePermissionPrompt": true
+}

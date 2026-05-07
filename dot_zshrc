@@ -102,11 +102,6 @@ source $ZSH/oh-my-zsh.sh
 # Load custom functions
 [[ -f "$ZSH_CUSTOM/functions.zsh" ]] && source "$ZSH_CUSTOM/functions.zsh"
 
-# 国内代理配置
-export HTTP_PROXY="http://127.0.0.1:7897"
-export HTTPS_PROXY="http://127.0.0.1:7897"
-export ALL_PROXY="http://127.0.0.1:7897"
-
 # Homebrew 国内镜像源 (清华大学镜像源)
 export HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api"
 export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles"
@@ -147,7 +142,8 @@ alias update-omz="cd \$ZSH && git pull"
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 export PATH="$HOME/.local/bin:$PATH"
-# Secrets sourced from ~/.zshrc.local (not in git)
+
+# 机器私有配置放到 ~/.zshrc.local，例如代理、Token、公司内网别名等。
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
 # Helix as default editor
@@ -209,16 +205,20 @@ PY
   unset _fabric_claude_env _fabric_api_key _fabric_base_url
 fi
 
-# bun completions
-[ -s "/Users/wang/.bun/_bun" ] && source "/Users/wang/.bun/_bun"
-
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+[ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
 
 export RUSTUP_DIST_SERVER=https://rsproxy.cn
 export RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
 export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="/usr/local/opt/llvm/bin:$PATH"
-export LDFLAGS="-L/usr/local/opt/llvm/lib"
-export CPPFLAGS="-I/usr/local/opt/llvm/include"
+if [ -d "/usr/local/opt/llvm/bin" ]; then
+  export PATH="/usr/local/opt/llvm/bin:$PATH"
+  export LDFLAGS="-L/usr/local/opt/llvm/lib"
+  export CPPFLAGS="-I/usr/local/opt/llvm/include"
+elif [ -d "/opt/homebrew/opt/llvm/bin" ]; then
+  export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
+  export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"
+  export CPPFLAGS="-I/opt/homebrew/opt/llvm/include"
+fi

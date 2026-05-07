@@ -1,47 +1,68 @@
 {
+    // Language-specific
     "[go]": {
         "editor.codeActionsOnSave": {
             "source.organizeImports": "explicit"
         }
     },
+    "[python]": {
+        "editor.formatOnType": true
+    },
     "[rust]": {
         "editor.defaultFormatter": "rust-lang.rust-analyzer"
     },
-    "C_Cpp.addNodeAddonIncludePaths": true,
-    "C_Cpp.autocompleteAddParentheses": true,
-    "C_Cpp.clang_format_fallbackStyle": "file",
-    "C_Cpp.default.configurationProvider": "vector-of-bool.cmake-tools",
-    "C_Cpp.default.cppStandard": "c++17",
-    "C_Cpp.default.cStandard": "c17",
-    "C_Cpp.dimInactiveRegions": true,
-    "C_Cpp.intelliSenseEngine": "disabled",
-    "C_Cpp.loggingLevel": "Information",
-    "C_Cpp.workspaceParsingPriority": "highest",
-    "C_Cpp.codeAnalysis.clangTidy.enabled": true,
-    "C_Cpp.inlayHints.referenceOperator.showSpace": true,
-    "C_Cpp.inlayHints.referenceOperator.enabled": true,
-    "C_Cpp.codeAnalysis.clangTidy.useBuildPath": true,
-    "C_Cpp.codeFolding": "enabled",
-    "cmake.configureOnOpen": false,
+    // Editor
     "editor.bracketPairColorization.enabled": true,
     "editor.cursorStyle": "line",
+    "editor.folding": true,
+    "editor.foldingHighlight": false,
     "editor.foldingImportsByDefault": true,
+    "editor.fontFamily": "Hack Nerd Font, Menlo, Monaco, 'Courier New', monospace",
     "editor.fontSize": 20,
     "editor.formatOnPaste": false,
+    "editor.linkedEditing": true,
+    "editor.formatOnSaveMode": "modificationsIfAvailable",
     "editor.gotoLocation.multipleReferences": "gotoAndPeek",
-    "editor.guides.bracketPairs": true,
+    "editor.guides.bracketPairs": "active",
     "editor.guides.bracketPairsHorizontal": true,
     "editor.hover.enabled": "on",
+    "editor.inlineSuggest.showToolbar": "onHover",
+    "editor.largeFileOptimizations": true,
     "editor.lineNumbers": "relative",
+    "editor.minimap.autohide": "mouseover",
     "editor.minimap.maxColumn": 60,
     "editor.minimap.renderCharacters": false,
+    "editor.minimap.scale": 1,
+    "editor.multiCursorModifier": "ctrlCmd",
     "editor.renderControlCharacters": true,
     "editor.rulers": [
         80,
         120
     ],
     "editor.scrollBeyondLastLine": false,
+    "editor.semanticTokenColorCustomizations": {
+        "enabled": true,
+        "rules": {
+            "*.fileScope": {
+                "fontStyle": "bold"
+            },
+            "*.readonly": {
+                "fontStyle": "bold"
+            },
+            "enum": {
+                "fontStyle": "bold"
+            },
+            "macro": {
+                "fontStyle": "bold"
+            },
+            "property": {
+                "fontStyle": "underline"
+            }
+        }
+    },
     "editor.showFoldingControls": "always",
+    "editor.smoothScrolling": true,
+    "editor.stickyScroll.enabled": true,
     "editor.suggest.showStatusBar": true,
     "editor.suggestSelection": "first",
     "editor.tokenColorCustomizations": {
@@ -54,213 +75,148 @@
             }
         ]
     },
+    "editor.unfoldOnClickAfterEndOfLine": true,
     "editor.wordSeparators": "/\\()\"':,.;<>~!@#$%^&*|+=[]{}`?-",
+    // Files and search
     "explorer.confirmDelete": false,
     "explorer.confirmDragAndDrop": false,
-    "editor.folding": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+        // 比如把 go.sum 折叠进 go.mod
+        "go.mod": "go.sum",
+        // 把 Cargo.lock 折叠进 Cargo.toml
+        "Cargo.toml": "Cargo.lock",
+        // 针对 C/C++ 项目：把 .o 等编译产物折叠进源码中（如果在同级目录的话）
+        "*.c": "${capture}.h, ${capture}.o",
+        "*.cpp": "${capture}.hpp, ${capture}.h, ${capture}.o"
+    },
+    "files.associations": {
+        "*.cnf": "toml",
+        "*.ic": "cpp"
+    },
     "files.autoSave": "afterDelay",
+    "files.exclude": {
+        "**/.cache": true,
+        "**/.circleci": true,
+        "**/.idea": true,
+        "**/.pytest_cache": true,
+        "**/__pycache__": true,
+        "**/build": true,
+        "**/build_support": true,
+        "**/cmake-build-debug": true,
+        "**/logo": true,
+        "**/thirdparty": true,
+        "**/vendor": true
+    },
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": false,
     "files.watcherExclude": {
         "**/.git/objects/**": true,
         "**/.git/subtree-cache/**": true,
         "**/.hg/store/**": true,
         "**/.svn": true,
-        "**/build/*": true,
-        "__pycache__": true,
         "**/.cache": true,
         "**/.circleci": true,
-        "**/.gitignore": true,
         "**/.idea": true,
         "**/.pytest_cache": true,
-        "**/build_support": true,
+        "**/__pycache__": true,
         "**/build": true,
+        "**/build_support": true,
         "**/cmake-build-debug": true,
         "**/logo": true,
         "**/thirdparty": true,
-        "**/vendor": true,
-        "thirdparty": true,
+        "**/vendor": true
     },
-    "files.exclude": {
-        "__pycache__": true,
-        "**/.cache": true,
-        "**/.circleci": true,
-        "**/.gitignore": true,
-        "**/.idea": true,
-        "**/.pytest_cache": true,
-        "**/build_support": true,
-        "**/build": true,
-        "**/cmake-build-debug": true,
-        "**/logo": true,
-        "**/thirdparty": true,
-        "**/vendor": true,
-        "**/__pycache__": true
-    },
-    "files.insertFinalNewline": false,
-    "files.trimTrailingWhitespace": false,
-    "git.autofetch": true,
-    "git.confirmSync": false,
-    "git.enabled": true,
-    "material-icon-theme.activeIconPack": "vue_vuex",
-    "python.languageServer": "Pylance",
-    "python.linting.pycodestyleEnabled": false,
-    "python.testing.pytestEnabled": true,
-    "references.preferredLocation": "view",
+    "outline.collapseItems": "alwaysCollapse",
+    "search.defaultViewMode": "tree",
     "search.followSymlinks": false,
-    "security.workspace.trust.untrustedFiles": "open",
-    "terminal.integrated.defaultProfile.osx": "zsh",
-    "terminal.integrated.fontSize": 22,
-    "debug.console.fontSize": 18,
-    "workbench.activityBar.iconClickBehavior": "focus",
-    "workbench.colorCustomizations": {
-        "activityBarBadge.background": "#007acc",
-        "editor.foreground": "#d5dbdb",
-        "editor.inactiveSelectionBackground": "#3a3d414f",
-        "editor.selectionHighlightBackground": "#add6ff26",
-        "editorIndentGuide.activeBackground1": "#707070",
-        "editorIndentGuide.background1": "#404040",
-        "sideBarSectionHeader.background": "#00000000",
-        "sideBarSectionHeader.border": "#cccccc33",
-        "sideBarTitle.foreground": "#bbbbbb",
-        "statusBar.background": "#007acc",
-        "statusBar.debuggingBackground": "#7e0097",
-        "statusBar.debuggingBorder": "#66017a",
-        "statusBar.debuggingForeground": "#ffffff",
-        "statusBar.foreground": "#fefefe",
-        "statusBar.noFolderBackground": "#21252b",
-        "statusBarItem.hoverBackground": "#2c313a",
-        "statusBarItem.remoteBackground": "#109868",
-        "statusBarItem.remoteForeground": "#ffffff",
-        "debugConsole.warningForeground": "#800",
-        "debugConsole.errorForeground": "#d00",
-        "debugConsole.sourceForeground": "#0c0",
-        "debugConsole.infoForeground": "#d2d2dd",
-
-    },
-    "workbench.editor.limit.enabled": true,
-    "workbench.editor.limit.perEditorGroup": true,
-    "workbench.editor.limit.value": 5,
+    "search.quickOpen.includeSymbols": true,
+    // Notebook
+    "notebook.lineNumbers": "on",
+    "notebook.output.textLineLimit": 50,
     "workbench.editorAssociations": {
         "*.ipynb": "jupyter-notebook"
     },
+    // Terminal and debug
+    "debug.console.fontSize": 18,
+    "terminal.explorerKind": "external",
+    "terminal.external.osxExec": "Warp.app",
+    "terminal.integrated.defaultProfile.osx": "zsh",
+    "terminal.integrated.enableMultiLinePasteWarning": "auto",
+    "terminal.integrated.fontFamily": "Hack Nerd Font",
+    "terminal.integrated.fontSize": 22,
+    // 在终端运行长长的 C++ Make 或 Rust Cargo build 报错时，它能把执行的命令固定在顶部
+    "terminal.integrated.stickyScroll.enabled": true,
+    // 鼠标划过终端链接时，需要按住 Ctrl/Cmd 才能点击，防止误触
+    "terminal.integrated.macOptionClickForcesSelection": true,
+    "terminal.sourceControlRepositoriesKind": "external",
+    "settingsSync.ignoredSettings": [
+        "terminal.external.osxExec",
+        "remote.SSH.remotePlatform"
+    ],
+    // Git and SCM
+    "git.autofetch": true,
+    "git.confirmSync": false,
+    "git.enabled": true,
+    "git.ignoreRebaseWarning": true,
+    "git.openRepositoryInParentFolders": "never",
+    "git.suggestSmartCommit": false,
+    "scm.inputFontSize": 16,
+    // Workbench
+    "extensions.autoCheckUpdates": false,
+    "extensions.ignoreRecommendations": true,
+    "material-icon-theme.activeIconPack": "vue_vuex",
+    "references.preferredLocation": "view",
+    "security.promptForLocalFileProtocolHandling": true,
+    "security.workspace.trust.untrustedFiles": "open",
+    "update.mode": "manual",
+    "update.showReleaseNotes": false,
+    "window.commandCenter": false,
+    "workbench.activityBar.iconClickBehavior": "focus",
+    "workbench.activityBar.location": "top",
+    "workbench.colorCustomizations": {
+        "[One Dark Pro Italic Vivid]": {
+            "statusBar.background": "#007acc",
+            "statusBar.foreground": "#fefefe"
+        }
+    },
+    "workbench.colorTheme": "One Dark Pro Italic Vivid",
+    "workbench.editor.empty.hint": "hidden",
+    "workbench.editor.limit.enabled": true,
+    "workbench.editor.limit.perEditorGroup": true,
+    "workbench.editor.limit.value": 5,
     "workbench.iconTheme": "material-icon-theme",
+    "workbench.layoutControl.enabled": false,
     "workbench.list.multiSelectModifier": "alt",
     "workbench.list.smoothScrolling": true,
-    "gitlens.hovers.currentLine.over": "line",
-    "rust-analyzer.imports.merge.glob": true,
-    "rust-analyzer.assist.expressionFillDefault": "default",
-    "rust-analyzer.imports.granularity.enforce": true,
-    "terminal.integrated.enableMultiLinePasteWarning": "auto",
-    "markdown-preview-enhanced.enableScriptExecution": true,
-    "remote.SSH.remotePlatform": {
-        "10.133.67.145": "linux",
-        "192.168.31.156": "linux",
-        "cloakmere.cn": "linux",
-        "192.168.31.79": "linux",
-        "liwang39": "linux",
-        "liwang36": "linux",
-        "cn-cd-dx-7.natfrp.cloud": "linux",
-        "218.89.171.149": "linux",
-        "wang": "linux",
-        "root": "linux",
-        "liwang": "linux",
-        "192.168.1.12": "linux",
-        "192.168.56.101": "linux",
-        "172.18.128.25": "linux",
-        "172.18.128.23": "linux",
-        "kun23": "linux",
-        "kun25": "linux",
-        "my54": "linux",
-        "my53": "linux",
-        "my49": "linux"
-    },
-    "notebook.lineNumbers": "on",
-    "clangd.checkUpdates": false,
-    "editor.semanticTokenColorCustomizations": {
-        "enabled": true,
-        "rules": {
-            "enum": {
-                "fontStyle": "bold",
-            },
-            "macro": {
-                "fontStyle": "bold"
-            },
-            // 只读量加粗
-            "*.readonly": {
-                "fontStyle": "bold"
-            },
-            // 只读量等效为宏
-            "*.fileScope": {
-                "fontStyle": "bold"
-            },
-            // "namespace": {
-            //     "fontStyle": "bold"
-            // },
-            "property": {
-                "fontStyle": "underline"
-            },
-        }
-    },  
-    "extensions.ignoreRecommendations": true,
-    "editor.largeFileOptimizations": true,
-    "editor.fontFamily": "Source Code Pro, Menlo, Monaco, 'Courier New', monospace",
-    "tabnine.experimentalAutoImports": true,
-    "editor.stickyScroll.enabled": true,
-    "[python]": {
-        "editor.formatOnType": true
-    },
-    "gitlens.hovers.annotations.details": true,
-    "gitlens.showWhatsNewAfterUpgrades": false,
-    "gitlens.showWelcomeOnInstall": false,
-    "gitlens.views.repositories.showCommits": true,
-    "gitlens.views.repositories.autoReveal": true,
-    "gitlens.codeLens.scopes": [],
-    "gitlens.hovers.currentLine.enabled": true,
-    "window.commandCenter": false,
-    "terminal.external.osxExec": "Warp.app",
-    "notebook.output.textLineLimit": 50,
-    "workbench.layoutControl.enabled": false,
-    "latex-workshop.bibtex-format.sort.enabled": true,
-    "jupyter.interactiveWindow.creationMode": "perFile",
-    "editor.smoothScrolling": true,
-    "editor.unfoldOnClickAfterEndOfLine": true,
-    "git.openRepositoryInParentFolders": "never",
-    "gitlens.codeLens.recentChange.command": false,
-    "gitlens.hovers.enabled": false,
-    "gitlens.views.commits.showBranchComparison": false,
-    "gitlens.views.contributors.showStatistics": true,
+    "workbench.tree.renderIndentGuides": "always",
+    // Diff and merge
+    "diffEditor.codeLens": true,
     "diffEditor.diffAlgorithm": "advanced",
-    "diffEditor.experimental.useVersion2": true,
-    "scm.inputFontSize": 16,
-    "redhat.telemetry.enabled": true,
-    "vscode-office.openOutline": true,
-    "go.toolsManagement.autoUpdate": true,
-    "go.hideErrorCases.autoFold": true,
-    "go.hideErrorCases.errorCasesOpacity": 1,
-    "go.hideErrorCases.autoMakeTransparent": false,
-    "Codegeex.Privacy": true,
-    "Codegeex.Explanation.LanguagePreference": "zh-CN",
-    "go.testFlags": [
-        "-v"
-    ],
-    "clangd.detectExtensionConflicts": false,
-    "editor.inlineSuggest.showToolbar": "always",
-    "github.copilot.enable": {
-        "*": false,
-        "plaintext": false,
-        "markdown": false,
-        "scminput": false,
-        "cpp": false,
-        "log": true,
-        "jsonc": false
+    "diffEditor.hideUnchangedRegions.enabled": true,
+    "diffEditor.ignoreTrimWhitespace": true,
+    "merge-conflict.autoNavigateNextConflict.enabled": true,
+    // Remote
+    "remote.autoForwardPortsSource": "hybrid",
+    "remote.SSH.connectTimeout": 60,
+    "remote.SSH.remotePlatform": {
+        "liwang": "linux",
     },
-    "terminal.explorerKind": "external",
-    "terminal.sourceControlRepositoriesKind": "external",
-    "clangd.onConfigChanged": "restart",
-    "gitlens.advanced.messages": {
-        "suppressGitVersionWarning": true
-    },
-    "git.ignoreRebaseWarning": true,
-    "gitlens.views.branches.avatars": false,
-    "cmake.automaticReconfigure": false,
+    // C/C++ and clangd
+    "C_Cpp.addNodeAddonIncludePaths": true,
+    "C_Cpp.autocompleteAddParentheses": true,
+    "C_Cpp.clang_format_fallbackStyle": "file",
+    "C_Cpp.codeAnalysis.clangTidy.enabled": true,
+    "C_Cpp.codeAnalysis.clangTidy.useBuildPath": true,
+    "C_Cpp.codeFolding": "enabled",
+    "C_Cpp.default.cStandard": "c17",
+    "C_Cpp.default.cppStandard": "c++17",
+    "C_Cpp.dimInactiveRegions": true,
+    "C_Cpp.inlayHints.referenceOperator.enabled": true,
+    "C_Cpp.inlayHints.referenceOperator.showSpace": true,
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "C_Cpp.loggingLevel": "Warning",
+    "C_Cpp.workspaceParsingPriority": "highest",
     "clangd.arguments": [
         "--log=info",
         "--background-index",
@@ -277,75 +233,46 @@
         "--pretty",
         "-clang-tidy-checks=-*,-cppcoreguidelines-pro-type-cstyle-cast"
     ],
-    "terminal.integrated.fontFamily": "Hack Nerd Font",
-    "merge-conflict.autoNavigateNextConflict.enabled": true,
-    "tabnine.codeLensEnabled": false,
-    "editor.minimap.autohide": "mouseover",
-    "editor.minimap.scale": 1,
-    "gitlens.views.commits.avatars": true,
-    "gitlens.views.commits.files.layout": "list",
-    "gitlens.currentLine.scrollable": true,
-    "gitlens.menus": false,
-    "hexeditor.columnWidth": 16,
-    "hexeditor.showDecodedText": true,
-    "hexeditor.defaultEndianness": "little",
-    "hexeditor.inspectorType": "aside",
-    "remote.autoForwardPortsSource": "hybrid",
-    "search.defaultViewMode": "tree",
-    "search.quickOpen.includeSymbols": true,
-    "outline.collapseItems": "alwaysCollapse",
-    "codeium.enableCodeLens": false,
-    "[sql]": {
-        "editor.defaultFormatter": "adpyke.vscode-sql-formatter"
-    },
-    "extensions.autoCheckUpdates": false,
-    "cmake.autoSelectActiveFolder": false,
-    "cmake.configureOnEdit": false,
-    "update.showReleaseNotes": false,
-    "update.mode": "manual",
-    "markdown.extension.toc.updateOnSave": false,
-    "files.associations": {
-        "*.cnf": "toml",
-        "*.ic": "cpp"
-    },
-    "editor.foldingHighlight": false,
-    "remote.SSH.connectTimeout": 60,
-    "lldb.launch.terminal": "integrated",
-    "lldb.suppressUpdateNotifications": true,
-    "git.suggestSmartCommit": false,
-    "cmake.pinnedCommands": [
-        "workbench.action.tasks.configureTaskRunner",
-        "workbench.action.tasks.runTask"
+    "clangd.checkUpdates": false,
+    "clangd.detectExtensionConflicts": false,
+    "clangd.onConfigChanged": "restart",
+    // Go
+    "go.testFlags": [
+        "-v"
     ],
-    "cmake.showOptionsMovedNotification": false,
-    "workbench.colorTheme": "One Dark Pro Italic Vivid",
-    "diffEditor.ignoreTrimWhitespace": true,
-    "workbench.activityBar.location": "top",
-    "ai-rules.cursorRules": false,
-    "codeium.aggressiveShutdown": true,
-    "codeium.enableConfig": {
-        "*": true
+    "go.toolsManagement.autoUpdate": true,
+    // Rust
+    "rust-analyzer.assist.expressionFillDefault": "default",
+    "rust-analyzer.imports.granularity.enforce": true,
+    "rust-analyzer.imports.merge.glob": true,
+    // Markdown
+    "markdown.extension.toc.updateOnSave": false,
+    // GitLens
+    "gitlens.advanced.messages": {
+        "suppressGitVersionWarning": true
     },
-    "github.copilot.nextEditSuggestions.enabled": true,
-    
-    "github.copilot.chat.codesearch.enabled": true,
-    "diffEditor.hideUnchangedRegions.enabled": true,
-    "github.copilot.advanced": {
-        "debug.useNodeFetcher": true,
-        "debug.useNodeFetchFetcher": true
-    },
-    "diffEditor.codeLens": true,
-    "gitlens.graph.onlyFollowFirstParent": true,
-    "leetcode.endpoint": "leetcode-cn",
-    "leetcode.workspaceFolder": "/Users/wang/.leetcode",
-    "workbench.editor.empty.hint": "hidden",
-    "geminicodeassist.project": "gen-lang-client-0203088531",
-    "github.copilot.chat.agent.autoFix": false,
-    "github.copilot.chat.agent.thinkingTool": true,
-    "geminicodeassist.inlineSuggestions.enableAuto": false,
-    "editor.multiCursorModifier": "ctrlCmd",
     "gitlens.ai.model": "vscode",
     "gitlens.ai.vscode.model": "copilot:gpt-4.1",
-    // "remote.SSH.httpProxy": "https://172.16.80.252:3128"
-
+    "gitlens.codeLens.recentChange.command": false,
+    "gitlens.codeLens.scopes": [],
+    "gitlens.currentLine.scrollable": true,
+    "gitlens.graph.onlyFollowFirstParent": true,
+    "gitlens.hovers.annotations.details": true,
+    "gitlens.hovers.currentLine.enabled": true,
+    "gitlens.hovers.currentLine.over": "line",
+    "gitlens.hovers.enabled": false,
+    "gitlens.menus": false,
+    "gitlens.showWhatsNewAfterUpgrades": false,
+    "gitlens.views.branches.avatars": false,
+    "gitlens.views.commits.avatars": true,
+    "gitlens.views.commits.files.layout": "list",
+    "gitlens.views.commits.showBranchComparison": false,
+    "gitlens.views.contributors.showStatistics": true,
+    "gitlens.views.repositories.autoReveal": true,
+    "gitlens.views.repositories.showCommits": true,
+    // Copilot
+    "github.copilot.enable": {
+        "*": false,
+    },
+    "github.copilot.nextEditSuggestions.enabled": true,
 }

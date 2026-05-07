@@ -1,17 +1,13 @@
-# 审批策略 (对应 Claude CLI 的 defaultMode: "acceptEdits")
+# Codex shared defaults
 approval_policy = "on-request"
-
-# 沙箱模式
 sandbox_mode = "workspace-write"
-
-# 检查更新
 check_for_update_on_startup = false
 model = "gpt-5.4"
 model_reasoning_effort = "medium"
-
-# 环境变量策略
-
 web_search = "live"
+persistent_instructions = "Follow project AGENTS.md guidelines. Use available MCP servers when they can help."
+
+{{- if eq .chezmoi.os "darwin" }}
 notify = [
   "terminal-notifier",
   "-title",
@@ -21,45 +17,15 @@ notify = [
   "-sound",
   "default"
 ]
-persistent_instructions = "Follow project AGENTS.md guidelines. Use available MCP servers when they can help."
+{{- end }}
+
+[features]
+multi_agent = true
 
 [shell_environment_policy]
 inherit = "all"
 
-[projects."/Users/wang"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop/shiva"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop/MacPro/MacOS"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop/kstore"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Downloads"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop/PKB"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop/PKB/03_knowledge_base/articles"]
-trust_level = "trusted"
-
-[projects."/private/tmp/pkb_full_run_20260404_progress_u"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop/ddia"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Documents/Notes"]
-trust_level = "trusted"
-
-[projects."/Users/wang/Desktop/interviews"]
+[projects."{{ .chezmoi.homeDir }}"]
 trust_level = "trusted"
 
 [notice]
@@ -68,11 +34,8 @@ hide_rate_limit_model_nudge = true
 [notice.model_migrations]
 "gpt-5.3-codex" = "gpt-5.4"
 
-[features]
-multi_agent = true
-
 [profiles.default]
-approval_policy = "never" 
+approval_policy = "never"
 sandbox_mode = "workspace-write"
 
 [profiles.strict]
@@ -143,3 +106,9 @@ startup_timeout_sec = 30
 command = "bunx"
 args = ["@modelcontextprotocol/server-sequential-thinking"]
 startup_timeout_sec = 30
+
+{{- if eq .chezmoi.os "darwin" }}
+[mcp_servers.codegraph]
+command = "node"
+args = ["/Users/wang/Desktop/codegraph/dist/bin/codegraph.js", "serve", "--mcp"]
+{{- end }}

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v zsh >/dev/null 2>&1; then
+  echo "[INFO] zsh not found, skip oh-my-zsh bootstrap."
+  exit 0
+fi
+
+ZSH_DIR="${HOME}/.oh-my-zsh"
+ZSH_CUSTOM_DIR="${ZSH_CUSTOM:-${ZSH_DIR}/custom}"
+
+if [ ! -d "$ZSH_DIR" ]; then
+  echo "[INFO] Installing oh-my-zsh"
+  git clone https://github.com/ohmyzsh/ohmyzsh.git "$ZSH_DIR"
+fi
+
+mkdir -p "${ZSH_CUSTOM_DIR}/plugins"
+
+install_plugin() {
+  local name="$1"
+  local repo="$2"
+  local target="${ZSH_CUSTOM_DIR}/plugins/${name}"
+
+  if [ ! -d "$target" ]; then
+    echo "[INFO] Installing zsh plugin: ${name}"
+    git clone --depth=1 "$repo" "$target"
+  fi
+}
+
+install_plugin "zsh-autosuggestions" "https://github.com/zsh-users/zsh-autosuggestions.git"
+install_plugin "zsh-completions" "https://github.com/zsh-users/zsh-completions.git"
+install_plugin "zsh-syntax-highlighting" "https://github.com/zsh-users/zsh-syntax-highlighting.git"

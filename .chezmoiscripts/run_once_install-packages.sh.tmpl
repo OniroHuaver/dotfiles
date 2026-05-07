@@ -48,12 +48,12 @@ if [ "$OS" = "linux" ]; then
     install_from_list "sudo apt-get install -y" "$PACKAGES_DIR/linux-packages.txt"
   fi
 
-  if [ -x "$HOME_BIN/install-clash-verge-rev-ubuntu" ]; then
+  if [ -x "$HOME_BIN/install-clash-verge-rev-ubuntu" ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${CHEZMOI_ENABLE_DESKTOP_BOOTSTRAP:-0}" = "1" ]; }; then
     info "Running Clash Verge Rev bootstrap..."
     "$HOME_BIN/install-clash-verge-rev-ubuntu" || warn "clash bootstrap failed"
   fi
 
-  if [ -x "$HOME_BIN/install-ubuntu24-apps" ]; then
+  if [ -x "$HOME_BIN/install-ubuntu24-apps" ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${CHEZMOI_ENABLE_DESKTOP_BOOTSTRAP:-0}" = "1" ]; }; then
     info "Running Ubuntu desktop bootstrap..."
     "$HOME_BIN/install-ubuntu24-apps" || warn "ubuntu desktop bootstrap failed"
   fi

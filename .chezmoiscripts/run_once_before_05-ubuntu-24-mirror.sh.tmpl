@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+{{ if eq .chezmoi.os "linux" -}}
+set -euo pipefail
+
+if [ ! -f /etc/os-release ]; then
+  exit 0
+fi
+
+. /etc/os-release
+
+if [ "${ID:-}" != "ubuntu" ] || [ "${VERSION_ID:-}" != "24.04" ]; then
+  exit 0
+fi
+
+TARGET="/etc/apt/sources.list.d/ubuntu.sources"
+BACKUP="${TARGET}.bak"
+
+echo "[INFO] Replacing Ubuntu 24.04 apt source with TUNA mirror"
+sudo cp "$TARGET" "$BACKUP"
+sudo tee "$TARGET" >/dev/null <<'EOF'
+Types: deb
+URIs: https://mirrors.tuna.tsinghua.edu.cn/ubuntu
+Suites: noble noble-updates noble-backports
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+EOF
+
+sudo apt-get update
+{{ end -}}
