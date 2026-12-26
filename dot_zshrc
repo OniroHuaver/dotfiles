@@ -34,8 +34,8 @@ ZSH_THEME="ys"
 # HYPHEN_INSENSITIVE="true"
 
 # Uncomment one of the following lines to change the auto-update behavior
-# zstyle ':omz:update' mode disabled  # disable automatic updates (使用国内代理手动更新)
-zstyle ':omz:update' mode auto      # update automatically without asking
+zstyle ':omz:update' mode disabled  # agent 时代配置要确定性：禁自动更新（手动 update-omz）
+# zstyle ':omz:update' mode auto      # update automatically without asking
 # zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 
 # Uncomment the following line to change how often to auto-update (in days).
@@ -82,15 +82,14 @@ zstyle ':omz:update' mode auto      # update automatically without asking
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
   git
-  z
   sudo
   extract
   history-substring-search
-  colored-man-pages
   zsh-autosuggestions
   zsh-completions
   zsh-syntax-highlighting
 )
+# 已移除：z（与 zoxide 重复，zoxide 接管跳目录）、colored-man-pages（man 着色收益低）
 
 source $ZSH/oh-my-zsh.sh
 
@@ -212,4 +211,12 @@ export PATH=/Users/wang/.opencode/bin:$PATH
 export PATH="/usr/local/opt/bison/bin:$PATH"
 
 alias oc='opencode'
+
+# PATH 去重（多处 export 造成 8 条重复；typeset -U 保证唯一且保序）
+typeset -U path PATH
+
+# zoxide + atuin：init 脚本缓存到 ~/.cache/zsh（eval 每次起子进程 ~200ms，source 缓存 ~5ms）
+# 升级 zoxide/atuin 后重建：zoxide init zsh > ~/.cache/zsh/zoxide-init.zsh; atuin init zsh --disable-up-arrow > ~/.cache/zsh/atuin-init.zsh
+[[ -f ~/.cache/zsh/zoxide-init.zsh ]] && source ~/.cache/zsh/zoxide-init.zsh
+[[ -f ~/.cache/zsh/atuin-init.zsh ]] && source ~/.cache/zsh/atuin-init.zsh
 
