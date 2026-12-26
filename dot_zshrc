@@ -84,13 +84,11 @@ plugins=(
   sudo
   extract
   history-substring-search
-  colored-man-pages
   zsh-autosuggestions
   zsh-completions
   zsh-syntax-highlighting
 )
-# 已移除：z（与 zoxide 重复，zoxide 接管跳目录）
-# colored-man-pages 保留：用户确认要 man 着色（上轮误删已恢复）
+# 已移除：z（zoxide 接管）、colored-man-pages（MANPAGER=bat 方案接管，高亮更好，omarchy 同款）
 
 source $ZSH/oh-my-zsh.sh
 
@@ -218,6 +216,16 @@ typeset -U path PATH
 
 # starship prompt（缓存 init，同 zoxide/atuin 模式；升级后重建：starship init zsh > ~/.cache/zsh/starship-init.zsh）
 [[ -f ~/.cache/zsh/starship-init.zsh ]] && source ~/.cache/zsh/starship-init.zsh
+
+# fzf 键位（omarchy 同款体验）：ctrl+t 文件模糊选、alt+c 目录跳、ctrl+r 由 atuin 接管不冲突
+# fd 做后端（尊重 .gitignore），bat 预览；缓存 init 升级后重建：fzf --zsh > ~/.cache/zsh/fzf-init.zsh
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border --preview "bat --style=numbers --color=always {} 2>/dev/null || ls -la {}" --preview-window right:55%'
+export FZF_CTRL_T_OPTS="$FZF_DEFAULT_OPTS"
+export FZF_ALT_C_OPTS='--height 40% --layout=reverse --border --preview "eza --tree --level=2 --icons=auto {} 2>/dev/null || ls -la {}"'
+[[ -f ~/.cache/zsh/fzf-init.zsh ]] && source ~/.cache/zsh/fzf-init.zsh
 
 # zoxide + atuin：init 脚本缓存到 ~/.cache/zsh（eval 每次起子进程 ~200ms，source 缓存 ~5ms）
 # 升级 zoxide/atuin 后重建：zoxide init zsh > ~/.cache/zsh/zoxide-init.zsh; atuin init zsh --disable-up-arrow > ~/.cache/zsh/atuin-init.zsh

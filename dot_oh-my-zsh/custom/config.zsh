@@ -9,6 +9,14 @@
 export EDITOR="hx"
 export VISUAL="hx"
 export GIT_EDITOR="hx"
+export SUDO_EDITOR="$EDITOR"   # omarchy 同款：sudoedit 也用 hx
+
+# bat 主题用终端 ANSI 色（omarchy 同款：跟终端主题走，三端一致）
+export BAT_THEME=ansi
+
+# man 页用 bat 着色（omarchy 同款，替代 colored-man-pages 的 less 方案，高亮更好）
+export MANROFFOPT="-c"
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # Language and locale
 export LANG="en_US.UTF-8"

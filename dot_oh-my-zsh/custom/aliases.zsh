@@ -84,6 +84,16 @@ alias ff='fd'                   # ff <pattern> 模糊找文件（原 find . -nam
 alias fg='fd --type f'          # 只找文件
 alias grep='grep --color=auto'
 alias rg='rg --smart-case'
+
+# omarchy 同款：fzf 交互选文件（bat 预览）→ 用 $EDITOR 打开
+alias eff='$EDITOR "$(fzf)"'
+# omarchy 同款：压缩/解压
+compress() { tar -czf "${1%/}.tar.gz" "${1%/}"; }
+alias decompress='tar -xzf'
+# omarchy 同款：opencode 快捷启动（你已有 oc，补 omarchy 的 c）
+alias c='opencode'
+# omarchy 同款：eza 树状列表（ls 系保留你的 lsd 偏好，树视图用 eza 补）
+alias lt2='eza --tree --level=2 --long --icons --git'
 alias dr='du -h | sort -h'      # Sort by size
 
 # ============================================================================
