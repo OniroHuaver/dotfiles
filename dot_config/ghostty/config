@@ -1,0 +1,49 @@
+# Ghostty — 轻量终端，主力跑 OpenCode TUI（对照 Warp 的简洁替代）
+# 文档: https://ghostty.org/docs/config
+
+# 字体对齐 Warp/VS Code 习惯
+font-family = Hack Nerd Font Mono
+font-size = 15
+font-thicken = true
+
+# 主题：内置 One Dark 系（对齐 One Dark Pro 观感）
+theme = one-dark-pro-italic-vivid
+
+# 窗口
+window-padding-x = 6
+window-padding-y = 4
+macos-titlebar-style = tabs
+window-save-state = always
+
+# 滚动回看：压缩省内存（1.4 特性，长 agent 输出场景关键）
+scrollback-limit = 10000000
+
+# shell 集成：prompt 跳转/新 tab 继承目录/光标整形（自动注入 zsh）
+shell-integration = detect
+shell-integration-features = cursor,sudo,title
+
+# 剪贴板：OSC 52 允许写（tmux/ssh 里复制出来）；读需确认
+clipboard-read = ask
+clipboard-write = allow
+copy-on-select = clipboard
+
+# 鼠标
+mouse-hide-while-typing = true
+link-url = true
+
+# 快速终端（quake 模式）：ctrl+` 呼出顶部下拉
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
+quick-terminal-position = top
+quick-terminal-screen = main
+quick-terminal-autohide = true
+
+# Vim 习惯：split 导航用 cmd+alt+方向（对齐常见 tmux 布局）
+keybind = cmd+alt+left=goto_split:left
+keybind = cmd+alt+right=goto_split:right
+keybind = cmd+alt+up=goto_split:up
+keybind = cmd+alt+down=goto_split:down
+keybind = cmd+d=new_split:right
+keybind = cmd+shift+d=new_split:down
+
+# 无铃声
+bell-features = no-audio,no-system
