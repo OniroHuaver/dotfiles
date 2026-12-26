@@ -15,8 +15,9 @@ export SUDO_EDITOR="$EDITOR"   # omarchy 同款：sudoedit 也用 hx
 export BAT_THEME=ansi
 
 # man 页用 bat 着色（omarchy 同款，替代 colored-man-pages 的 less 方案，高亮更好）
+# 注意：bat 检测管道会关色，MANPAGER 场景必须 --color=always（实测验证）
 export MANROFFOPT="-c"
-export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+export MANPAGER="sh -c 'col -bx | bat -l man -p --color=always'"
 
 # Language and locale
 export LANG="en_US.UTF-8"
