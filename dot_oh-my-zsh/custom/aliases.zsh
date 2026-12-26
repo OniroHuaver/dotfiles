@@ -67,15 +67,23 @@ else
   alias lr='ls -lR'  # Recursive
 fi
 
-# Disk usage
-alias df='df -h'
-alias du='du -h'
-alias dc='du -h --max-depth=1'  # Current directory size
-alias ds='du -sh *'             # Sizes of items in current dir
+# cat -> bat（Rust：语法高亮+行号；管道时自动退化为纯 cat 行为，脚本安全）
+if command -v bat >/dev/null 2>&1; then
+  alias cat='bat --paging=never'
+  alias catp='bat'                # 带分页看长文件
+fi
 
-# Find files
-alias ff='find . -name'
-alias fg='find . -type f -name'
+# Disk usage（dust/duf 已装：Rust 替代，可视化更好）
+alias df='duf'                  # 磁盘总览（原 df -h）
+alias du='dust'                 # 目录占用树（原 du -h）
+alias dc='dust -d 1'            # 当前目录一层
+alias ds='dust -d 1'            # 同上
+
+# Find files（fd/ripgrep 已装：Rust 替代，默认尊重 .gitignore、快一个量级）
+alias ff='fd'                   # ff <pattern> 模糊找文件（原 find . -name）
+alias fg='fd --type f'          # 只找文件
+alias grep='grep --color=auto'
+alias rg='rg --smart-case'
 alias dr='du -h | sort -h'      # Sort by size
 
 # ============================================================================
@@ -168,12 +176,11 @@ alias pyc='python3 -m compileall'
 # System Monitoring
 # ============================================================================
 
-# Process management
-alias ps='ps aux'
-alias psg='ps aux | grep -v grep'
-alias psgrep='ps aux | grep -v grep'
-alias pkill='pkill -f'
-alias topmem='ps aux | sort -k4 -n | tail -10'
+# Process management（procs/bottom 已装：Rust 替代）
+alias ps='procs'                # 进程树+彩色（原 ps aux）
+alias psg='procs'               # procs 自带模糊过滤：psg <name>
+alias topmem='procs --sortd rss'  # 按内存排
+alias top='btm'                 # bottom：Rust 系统监视器
 
 # Network
 alias ports='netstat -tulanp 2>/dev/null || netstat -tuln'

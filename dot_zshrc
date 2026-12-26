@@ -85,11 +85,13 @@ plugins=(
   sudo
   extract
   history-substring-search
+  colored-man-pages
   zsh-autosuggestions
   zsh-completions
   zsh-syntax-highlighting
 )
-# 已移除：z（与 zoxide 重复，zoxide 接管跳目录）、colored-man-pages（man 着色收益低）
+# 已移除：z（与 zoxide 重复，zoxide 接管跳目录）
+# colored-man-pages 保留：用户确认要 man 着色（上轮误删已恢复）
 
 source $ZSH/oh-my-zsh.sh
 

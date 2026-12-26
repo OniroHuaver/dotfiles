@@ -4,8 +4,17 @@
 
 [core]
     editor = hx
-    pager = less -R
-	hooksPath = /Users/wang/.codex/git-hooks
+    pager = delta
+	hooksPath = /Users/wang/.githooks
+
+[interactive]
+    diffFilter = delta --color-only
+
+[delta]
+    navigate = true
+    side-by-side = true
+    line-numbers = true
+    syntax-theme = OneHalfDark
 
 [init]
     defaultBranch = main
@@ -31,3 +40,13 @@
     ci = commit
     unstage = reset HEAD --
     last = log -1 HEAD
+[oh-my-zsh]
+	hide-status = 1
+[safe]
+	directory = *
+[credential "https://github.com"]
+	helper = 
+	helper = !/usr/local/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/usr/local/bin/gh auth git-credential
