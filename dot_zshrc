@@ -14,11 +14,10 @@ export ZSH_UPDATE_DIR="$ZSH"
 # 使用国内镜像源 (清华大学镜像源)
 export ZSH_CUSTOM="${ZSH_CUSTOM:-$ZSH/custom}"
 
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time Oh My Zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="ys"
+# Set name of the theme to load ---
+# starship 接管 prompt（2026-12-26）：ys 的脏检查在大仓库 200ms/次（实测），
+# starship 禁 git_status 后全 prompt ~40ms；配置在 ~/.config/starship.toml（chezmoi 管理）
+ZSH_THEME=""
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -216,6 +215,9 @@ alias oc='opencode'
 
 # PATH 去重（多处 export 造成 8 条重复；typeset -U 保证唯一且保序）
 typeset -U path PATH
+
+# starship prompt（缓存 init，同 zoxide/atuin 模式；升级后重建：starship init zsh > ~/.cache/zsh/starship-init.zsh）
+[[ -f ~/.cache/zsh/starship-init.zsh ]] && source ~/.cache/zsh/starship-init.zsh
 
 # zoxide + atuin：init 脚本缓存到 ~/.cache/zsh（eval 每次起子进程 ~200ms，source 缓存 ~5ms）
 # 升级 zoxide/atuin 后重建：zoxide init zsh > ~/.cache/zsh/zoxide-init.zsh; atuin init zsh --disable-up-arrow > ~/.cache/zsh/atuin-init.zsh

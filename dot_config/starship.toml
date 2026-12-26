@@ -1,0 +1,33 @@
+# Starship — 简洁双行 prompt（对齐 ys 的信息密度，Rust 渲染）
+# 性能关键：git_status 在大仓库昂贵，默认禁用脏检查（ys 的 200ms 痛点），只留分支名
+# 需要脏状态的项目在 .zed/项目级或 STARSHIP_CONFIG 覆盖
+
+format = """$directory$git_branch$git_commit$cmd_duration$line_break$character"""
+add_newline = false
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+style = "cyan bold"
+
+[git_branch]
+format = "on [$branch]($style) "
+style = "blue"
+# 大仓库不跑 git status（sysstack 实测 ys 脏检查 200ms/次）
+[git_status]
+disabled = true
+
+[git_commit]
+format = "[$hash]($style) "
+only_detached = true
+style = "yellow"
+
+[cmd_duration]
+min_time = 2000
+format = "took [$duration]($style) "
+style = "yellow"
+
+[character]
+success_symbol = "[❯](green bold)"
+error_symbol = "[❯](red bold)"
+vimcmd_symbol = "[❮](purple bold)"
