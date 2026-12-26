@@ -1,4 +1,0 @@
-#!/bin/sh
-# Zed context server 入口：Zed 不展开 args 里的 ~，也不继承 shell PATH，
-# 用本 wrapper 把 HOME 相对路径交给 python3（跨 mac/linux 免绝对路径）。
-exec python3 "$HOME/.agents/sysstack/codemap-recon/zed-codemap/mcp_server.py" "$@"
