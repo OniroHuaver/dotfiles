@@ -1,0 +1,21 @@
+{{- /*
+Bootstrap clones for repos that are already managed independently on existing
+machines. Only declare an external when its target directory does not exist,
+so machines that already have the repo working copy (e.g. this Mac, which
+pulls sysstack via sync.py and zed-config via its own git workflow) are left
+untouched by chezmoi apply.
+*/ -}}
+{{- $sysstack := joinPath .chezmoi.homeDir ".agents" "sysstack" -}}
+{{- $zedConfig := joinPath .chezmoi.homeDir "Desktop" "zed-config" -}}
+{{- if not (stat $sysstack) }}
+[".agents/sysstack"]
+    type = "git-repo"
+    url = "git@github.com:OniroHuaver/sysstack.git"
+    refreshPeriod = "72h"
+{{- end -}}
+{{- if not (stat $zedConfig) }}
+["Desktop/zed-config"]
+    type = "git-repo"
+    url = "git@github.com:OniroHuaver/zed-config.git"
+    refreshPeriod = "72h"
+{{- end -}}

@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""chezmoi run_after: finish bootstrapping the sysstack and zed-config repos.
+
+Idempotent. Every step checks its prerequisites first and prints a skip line
+when they are missing, so the script is safe on machines that do not use these
+repos at all.
+
+a. Run ~/.agents/sysstack/scripts/sync.py if it exists.
+b. If ~/.config/zed/settings.json is not a symlink and Desktop/zed-config has
+   settings.json, symlink settings.json, keymap.json, tasks.json and themes/
+   to the Desktop/zed-config copies. Existing non-symlink entries are moved to
+   ~/.agents/tmp/zed-link-backup-<timestamp>/ first.
+c. Print a completion summary.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HOME = Path.home()
+SYSSTACK_DIR = HOME / ".agents" / "sysstack"
+SYNC_SCRIPT = SYSSTACK_DIR / "scripts" / "sync.py"
+ZED_CONFIG_DIR = HOME / ".config" / "zed"
+ZED_SOURCE_DIR = HOME / "Desktop" / "zed-config"
+BACKUP_ROOT = HOME / ".agents" / "tmp"
+ZED_LINKS = ("settings.json", "keymap.json", "tasks.json", "themes")
+
+
+def run_sysstack_sync() -> str:
+    if not SYNC_SCRIPT.is_file():
+        print(f"[SKIP] sysstack sync: {SYNC_SCRIPT} not found")
+        return "skipped"
+    python = shutil.which("python3") or sys.executable
+    print(f"[INFO] sysstack sync: {python} {SYNC_SCRIPT}")
+    result = subprocess.run([python, str(SYNC_SCRIPT)])
+    if result.returncode != 0:
+        print(f"[WARN] sysstack sync exited with {result.returncode}")
+        return f"failed ({result.returncode})"
+    return "ok"
+
+
+def link_zed_config() -> str:
+    settings_link = ZED_CONFIG_DIR / "settings.json"
+    source_settings = ZED_SOURCE_DIR / "settings.json"
+    if settings_link.is_symlink():
+        print(f"[SKIP] zed links: {settings_link} is already a symlink")
+        return "skipped (already symlinked)"
+    if not source_settings.is_file():
+        print(f"[SKIP] zed links: {source_settings} not found")
+        return "skipped (no Desktop/zed-config)"
+
+    ZED_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    backup_dir: Path | None = None
+    linked: list[str] = []
+    for name in ZED_LINKS:
+        src = ZED_SOURCE_DIR / name
+        dst = ZED_CONFIG_DIR / name
+        if not src.exists() and not src.is_symlink():
+            print(f"[SKIP] zed link {name}: {src} not found")
+            continue
+        if dst.is_symlink() and Path(os.readlink(dst)) == src:
+            print(f"[OK] zed link {name}: already points to {src}")
+            continue
+        if dst.exists() or dst.is_symlink():
+            if backup_dir is None:
+                backup_dir = BACKUP_ROOT / f"zed-link-backup-{stamp}"
+                backup_dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(dst), str(backup_dir / name))
+            print(f"[INFO] zed link {name}: backed up to {backup_dir / name}")
+        os.symlink(str(src), str(dst), target_is_directory=src.is_dir())
+        linked.append(name)
+        print(f"[INFO] zed link {name}: {dst} -> {src}")
+    if backup_dir is not None:
+        print(f"[INFO] zed link backup dir: {backup_dir}")
+    return f"linked {len(linked)} new link(s)" if linked else "unchanged"
+
+
+def main() -> int:
+    print("=== bootstrap: sysstack sync + zed-config links ===")
+    sysstack_status = run_sysstack_sync()
+    zed_status = link_zed_config()
+    print("=== bootstrap summary ===")
+    print(f"sysstack sync: {sysstack_status}")
+    print(f"zed-config links: {zed_status}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

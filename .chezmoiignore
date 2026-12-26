@@ -44,8 +44,10 @@ Library/Application Support/Code/User/workspaceStorage
 Library/Application Support/Code/User/History
 Library/Application Support/Code/User/chatLanguageModels.json
 
+# Zed config is managed by the standalone repository OniroHuaver/zed-config
+# (~/Desktop/zed-config, symlinked from ~/.config/zed), not by chezmoi.
+.config/zed
+
 # App runtime state and caches
-.config/zed/prompts
-.config/zed/themes
 .config/television/cable
 Library/Application Support/lazygit/state.yml

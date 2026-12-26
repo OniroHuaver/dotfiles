@@ -46,7 +46,7 @@ chezmoi execute-template < ~/.local/share/chezmoi/.chezmoiscripts/run_once_befor
 | `~/.gitconfig` | Git 全局配置 + aliases |
 | `~/.gitignore_global` | 全局 gitignore |
 | `~/.config/helix/` | Helix 编辑器配置 |
-| `~/.config/zed/` | Zed 编辑器配置 (settings, keymap, tasks) |
+| `~/.config/zed/` | Zed 编辑器配置由独立仓库 `OniroHuaver/zed-config` 管理（`~/Desktop/zed-config`，由 `~/.config/zed` 软链指向） |
 | `~/.config/gh/` | GitHub CLI 配置 |
 | `~/.claude/settings.json` | Claude Code 设置（不含私有 token） |
 | `~/.codex/config.toml` | Codex CLI 共享配置 |
@@ -58,6 +58,16 @@ chezmoi execute-template < ~/.local/share/chezmoi/.chezmoiscripts/run_once_befor
 
 - `run_once_install-packages.sh` — 安装 Homebrew 包 / apt 包 / cargo 工具，并在 Ubuntu 上串联安装脚本
 - `run_once_macos-defaults.sh` — 应用 macOS 系统偏好设置
+- `run_after_40-sysstack-sync.py` — 若本机有 `~/.agents/sysstack` 则运行其 `sync.py`；若 `~/Desktop/zed-config` 存在且 `~/.config/zed/settings.json` 不是软链，则把 `settings.json`/`keymap.json`/`tasks.json`/`themes` 软链过去（已有普通文件先备份到 `~/.agents/tmp/zed-link-backup-<timestamp>/`）
+
+## 外部仓库引导
+
+`.chezmoiexternal.toml.tmpl` 只在新机器上（目标目录不存在时）通过 `git-repo` external 克隆：
+
+- `~/.agents/sysstack` ← `git@github.com:OniroHuaver/sysstack.git`
+- `~/Desktop/zed-config` ← `git@github.com:OniroHuaver/zed-config.git`
+
+已存在这两个目录的机器（包括本机）不会声明 external，chezmoi 不会干预其现有 git 工作流。
 
 ## 包列表
 
