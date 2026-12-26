@@ -4,6 +4,11 @@
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
+# 启动提速（2026-12-26，zprof 实测 compaudit+compinit 占 ~50ms）：
+# 目录权限已审计干净（compaudit 零输出），跳过每次启动的安全检查与重建
+ZSH_DISABLE_COMPFIX=true
+skip_global_compinit=1
+
 # Oh My Zsh 国内镜像配置 (加速更新)
 export ZSH_UPDATE_DIR="$ZSH"
 # 使用国内镜像源 (清华大学镜像源)
@@ -29,8 +34,8 @@ ZSH_THEME="ys"
 # HYPHEN_INSENSITIVE="true"
 
 # Uncomment one of the following lines to change the auto-update behavior
-zstyle ':omz:update' mode disabled  # disable automatic updates (使用国内代理手动更新)
-# zstyle ':omz:update' mode auto      # update automatically without asking
+# zstyle ':omz:update' mode disabled  # disable automatic updates (使用国内代理手动更新)
+zstyle ':omz:update' mode auto      # update automatically without asking
 # zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 
 # Uncomment the following line to change how often to auto-update (in days).
@@ -102,12 +107,29 @@ source $ZSH/oh-my-zsh.sh
 # Load custom functions
 [[ -f "$ZSH_CUSTOM/functions.zsh" ]] && source "$ZSH_CUSTOM/functions.zsh"
 
+# 国内代理配置
+export HTTP_PROXY="http://127.0.0.1:7897"
+export HTTPS_PROXY="http://127.0.0.1:7897"
+export ALL_PROXY="http://127.0.0.1:7897"
+
 # Homebrew 国内镜像源 (清华大学镜像源)
+export HOMEBREW_NO_AUTO_UPDATE=1
+export HOMEBREW_NO_CLEANUP_FORMULAE="llhttp,ada-url,simdjson,node"
 export HOMEBREW_API_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api"
 export HOMEBREW_BOTTLE_DOMAIN="https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles"
 export HOMEBREW_BREW_GIT_REMOTE="https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git"
 export HOMEBREW_CORE_GIT_REMOTE="https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git"
 export HOMEBREW_CASK_GIT_REMOTE="https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-cask.git"
+
+# brew 装包类命令后自动清理缓存 (install/upgrade/reinstall)
+brew() {
+  command brew "$@"
+  local ret=$?
+  case "$1" in
+    install|upgrade|reinstall) command brew cleanup --prune=all ;;
+  esac
+  return $ret
+}
 
 # Git 国内加速配置
 alias git-clone-gh="git clone https://ghproxy.cn/https://github.com"
@@ -142,9 +164,9 @@ alias update-omz="cd \$ZSH && git pull"
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 export PATH="$HOME/.local/bin:$PATH"
-
-# 机器私有配置放到 ~/.zshrc.local，例如代理、Token、公司内网别名等。
+# Secrets sourced from ~/.zshrc.local (not in git)
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+# DeepSeek key 也走 local（原先明文写在 .zshrc 里，已挪出；.zshrc.local 被 chezmoi ignore 不进 git）
 
 # Helix as default editor
 export EDITOR="hx"
@@ -155,7 +177,6 @@ alias nano="hx"
 alias rm="trash"
 alias rrm="/bin/rm"  # 原始 rm 命令，需要时使用
 
-# Zed 编辑器实例限制 (最多 2 个窗口)
 alias vim='hx'
 
 # Copilot CLI global permission defaults
@@ -170,55 +191,25 @@ copilot() {
     "$@"
 }
 
-# Fabric shortcut
-alias fabric='fabric-ai'
+[ -s "/Users/wang/.bun/_bun" ] && source "/Users/wang/.bun/_bun"
+alias huace="export https_proxy=http://127.0.0.1:17897 http_proxy=http://127.0.0.1:17897" 
 
-# Fabric: reuse Claude credentials
-if [ -f "$HOME/.claude/settings.json" ]; then
-  _fabric_claude_env="$(python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path.home()/'.claude/settings.json'
-try:
-    env = (json.loads(p.read_text()).get('env') or {})
-except Exception:
-    env = {}
-api = env.get('ANTHROPIC_AUTH_TOKEN','')
-base = env.get('ANTHROPIC_BASE_URL','')
-print(api)
-print(base)
-PY
-)"
-  _fabric_api_key="$(printf '%s\n' "$_fabric_claude_env" | sed -n '1p')"
-  _fabric_base_url="$(printf '%s\n' "$_fabric_claude_env" | sed -n '2p')"
-  if [ -n "$_fabric_api_key" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
-    export ANTHROPIC_API_KEY="$_fabric_api_key"
-  fi
-  if [ -n "$_fabric_base_url" ] && [ -z "$ANTHROPIC_API_BASE_URL" ]; then
-    export ANTHROPIC_API_BASE_URL="$_fabric_base_url"
-  fi
-  if [ -z "$DEFAULT_VENDOR" ]; then
-    export DEFAULT_VENDOR="Anthropic"
-  fi
-  if [ -z "$DEFAULT_MODEL" ]; then
-    export DEFAULT_MODEL="glm-5"
-  fi
-  unset _fabric_claude_env _fabric_api_key _fabric_base_url
-fi
+export CLAUDE_CODE_ATTRIBUTION_HEADER=0
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
-[ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
 
 export RUSTUP_DIST_SERVER=https://rsproxy.cn
 export RUSTUP_UPDATE_ROOT=https://rsproxy.cn/rustup
 export PATH="$HOME/.cargo/bin:$PATH"
-if [ -d "/usr/local/opt/llvm/bin" ]; then
-  export PATH="/usr/local/opt/llvm/bin:$PATH"
-  export LDFLAGS="-L/usr/local/opt/llvm/lib"
-  export CPPFLAGS="-I/usr/local/opt/llvm/include"
-elif [ -d "/opt/homebrew/opt/llvm/bin" ]; then
-  export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-  export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"
-  export CPPFLAGS="-I/opt/homebrew/opt/llvm/include"
-fi
+export PATH="/usr/local/opt/llvm/bin:$PATH"
+export LDFLAGS="-L/usr/local/opt/llvm/lib"
+export CPPFLAGS="-I/usr/local/opt/llvm/include"
+
+# opencode
+export PATH=/Users/wang/.opencode/bin:$PATH
+export PATH="/usr/local/opt/bison/bin:$PATH"
+
+alias oc='opencode'
+
