@@ -12,7 +12,7 @@ GIT="/usr/bin/git"
 CHEZMOI="/usr/local/bin/chezmoi"
 # SSH remote: HTTPS cron push/pull failed on this host (no credential helper /
 # direct HTTPS timeouts, 2026-12-22/25 logs). SSH key auth verified working.
-REMOTE_URL="git@github.com:wangAlpha/dotfiles.git"
+REMOTE_URL="git@github.com:OniroHuaver/dotfiles.git"
 export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10"
 
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
