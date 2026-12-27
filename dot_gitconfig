@@ -42,6 +42,8 @@
     last = log -1 HEAD
 [oh-my-zsh]
 	hide-status = 1
+	# ys 主题每次 prompt 的 git status 脏检查（大仓库 ~200ms）；跳过，只显示分支
+	hide-dirty = 1
 [safe]
 	directory = *
 [credential "https://github.com"]

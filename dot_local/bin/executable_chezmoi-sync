@@ -10,6 +10,10 @@ SOURCE_DIR="$HOME/.local/share/chezmoi"
 LOCK_DIR="$HOME/.cache/chezmoi-sync.lock"
 GIT="/usr/bin/git"
 CHEZMOI="/usr/local/bin/chezmoi"
+# SSH remote: HTTPS cron push/pull failed on this host (no credential helper /
+# direct HTTPS timeouts, 2026-12-22/25 logs). SSH key auth verified working.
+REMOTE_URL="git@github.com:wangAlpha/dotfiles.git"
+export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10"
 
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -41,6 +45,20 @@ if [ "$TOP_LEVEL" != "$SOURCE_DIR" ]; then
     exit 1
 fi
 
+# Force SSH remote (idempotent): cron has no HTTPS credentials on this host.
+CUR_URL=$("$GIT" remote get-url origin 2>/dev/null || echo "")
+if [ "$CUR_URL" != "$REMOTE_URL" ]; then
+    log "Switching origin to SSH: $CUR_URL -> $REMOTE_URL"
+    "$GIT" remote set-url origin "$REMOTE_URL"
+fi
+
+# Commit local drift FIRST so pull/apply can never discard uncommitted work.
+if [ -n "$("$GIT" status --porcelain)" ]; then
+    log "Local changes detected, committing..."
+    "$GIT" add -A
+    "$GIT" commit -m "sync: auto-sync dotfiles $(date '+%Y-%m-%d %H:%M')" 2>&1 | while read -r line; do log "  $line"; done || true
+fi
+
 # Fetch latest from remote
 log "Fetching from remote..."
 "$GIT" fetch origin 2>&1 | while read -r line; do log "  $line"; done || true
@@ -51,16 +69,15 @@ REMOTE=$("$GIT" rev-parse '@{u}' 2>/dev/null || echo "$LOCAL")
 
 if [ "$LOCAL" != "$REMOTE" ]; then
     log "Remote has updates, pulling..."
-    "$GIT" pull --rebase origin main 2>&1 | while read -r line; do log "  $line"; done || true
-    # Apply chezmoi changes
-    "$CHEZMOI" apply 2>&1 | while read -r line; do log "  $line"; done || true
-fi
-
-# Check for local changes
-if [ -n "$("$GIT" status --porcelain)" ]; then
-    log "Local changes detected, committing..."
-    "$GIT" add -A
-    "$GIT" commit -m "sync: auto-sync dotfiles $(date '+%Y-%m-%d %H:%M')" 2>&1 | while read -r line; do log "  $line"; done || true
+    if PULL_OUT=$("$GIT" pull --rebase --autostash origin main 2>&1); then
+        printf '%s\n' "$PULL_OUT" | while read -r line; do log "  $line"; done
+        # --force: cron has no TTY; repo is source of truth (local drift committed above).
+        "$CHEZMOI" apply --force 2>&1 | while read -r line; do log "  $line"; done || true
+    else
+        printf '%s\n' "$PULL_OUT" | while read -r line; do log "  $line"; done
+        log "Pull failed (conflict?); skipping apply, will retry next run."
+        "$GIT" rebase --abort 2>/dev/null || true
+    fi
 fi
 
 # Push committed local changes, including commits created outside this script.

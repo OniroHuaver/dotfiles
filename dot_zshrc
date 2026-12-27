@@ -15,9 +15,10 @@ export ZSH_UPDATE_DIR="$ZSH"
 export ZSH_CUSTOM="${ZSH_CUSTOM:-$ZSH/custom}"
 
 # Set name of the theme to load ---
-# starship 接管 prompt（2026-12-26）：ys 的脏检查在大仓库 200ms/次（实测），
-# starship 禁 git_status 后全 prompt ~40ms；配置在 ~/.config/starship.toml（chezmoi 管理）
-ZSH_THEME=""
+# oh-my-zsh 内置 ys 主题（2026-12-26 回退）：去掉 starship 每 prompt 进程 fork；
+# 已通过 git config oh-my-zsh.hide-dirty=1 跳过 ys 的 git status 脏检查（原先 200ms/次），
+# git 插件走 OMZ 内置 async_prompt（后台异步取分支，不阻塞首 prompt）
+ZSH_THEME="ys"
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -214,9 +215,6 @@ alias oc='opencode'
 # PATH 去重（多处 export 造成 8 条重复；typeset -U 保证唯一且保序）
 typeset -U path PATH
 
-# starship prompt（缓存 init，同 zoxide/atuin 模式；升级后重建：starship init zsh > ~/.cache/zsh/starship-init.zsh）
-[[ -f ~/.cache/zsh/starship-init.zsh ]] && source ~/.cache/zsh/starship-init.zsh
-
 # fzf 键位（omarchy 同款体验）：ctrl+t 文件模糊选、alt+c 目录跳、ctrl+r 由 atuin 接管不冲突
 # fd 做后端（尊重 .gitignore），bat 预览；缓存 init 升级后重建：fzf --zsh > ~/.cache/zsh/fzf-init.zsh
 export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
@@ -231,4 +229,8 @@ export FZF_ALT_C_OPTS='--height 40% --layout=reverse --border --preview "eza --t
 # 升级 zoxide/atuin 后重建：zoxide init zsh > ~/.cache/zsh/zoxide-init.zsh; atuin init zsh --disable-up-arrow > ~/.cache/zsh/atuin-init.zsh
 [[ -f ~/.cache/zsh/zoxide-init.zsh ]] && source ~/.cache/zsh/zoxide-init.zsh
 [[ -f ~/.cache/zsh/atuin-init.zsh ]] && source ~/.cache/zsh/atuin-init.zsh
+
+# atuin-init 会把 autosuggest 策略改成 atuin（每键 fork 一次 atuin search，实测 ~120ms/键）；
+# 这里恢复 zsh-autosuggestions 内置 history 策略（进程内，零 fork），Ctrl-R 仍由 atuin 接管
+ZSH_AUTOSUGGEST_STRATEGY=(history)
 

@@ -81,7 +81,7 @@ alias ds='dust -d 1'            # 同上
 
 # Find files（fd/ripgrep 已装：Rust 替代，默认尊重 .gitignore、快一个量级）
 alias ff='fd'                   # ff <pattern> 模糊找文件（原 find . -name）
-alias fg='fd --type f'          # 只找文件
+alias fdf='fd --type f'          # 只找文件（原 fg 覆盖了 zsh 内建 fg，Ctrl-Z 后无法回前台）
 alias grep='grep --color=auto'
 alias rg='rg --smart-case'
 
@@ -138,7 +138,7 @@ alias gstat='git log --pretty=format:"%h %an, %ar : %s"'
 
 # Remote
 alias grm='git remote -v'
-alias grs='git remote set-url'
+alias grurl='git remote set-url'  # 原 grs 与下方 git rebase --skip 重名，改名 grurl
 alias GRA='git remote add'
 
 # Stash
@@ -154,7 +154,7 @@ alias grc='git rebase --continue'
 alias grs='git rebase --skip'
 
 # Amend
-alias gcam='git commit --amend'
+alias gcamend='git commit --amend'  # 原 gcam 重名（上方 commit -am），改名 gcamend
 alias gcmm='git commit --amend --no-edit'
 
 # Cleanup
@@ -225,7 +225,7 @@ alias timex='time'
 # Docker aliases (will work whether docker is installed or not)
 if command -v docker &> /dev/null; then
   alias d='docker'
-  alias dc='docker compose'
+  alias dco='docker compose'   # 原 dc 与上方 dust -d 1 重名
   alias dps='docker ps'
   alias dpsa='docker ps -a'
   alias di='docker images'
